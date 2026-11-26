@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Classroom Tools</title>
+<meta name="description" content="Free tools for running math class from the projector. They work in your browser, and nothing you type is sent anywhere.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M7 12V8a5 5 0 0 1 10 0v4' fill='none' stroke='%23c2410c' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='3' y='12' width='18' height='14' rx='3' fill='%23c2410c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: one narrow column on graph paper; tools are a list of cards that grows as tools are added. */
+:root {
+  --bg: #f3f6fa;
+  --panel: #ffffff;
+  --ink: #132036;
+  --muted: #56637c;
+  --line: #d3dae6;
+  --grid: rgba(48, 92, 160, .08);
+  --accent: #9a5f00;
+  --accent-soft: #f7ead2;
+  --on-accent: #ffffff;
+  --ok: #1b8049;
+  --focus: #2563eb;
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1a1b; --panel: #152628; --ink: #e5eeec; --muted: #93a9a5; --line: #29403f;
+    --grid: rgba(200, 255, 240, .045); --accent: #e8a63a; --accent-soft: #3b2f18; --on-accent: #1a1205;
+    --ok: #46c985; --focus: #8ab6ff;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font: 17px/1.55 var(--display);
+}
+.wrap {
+  max-width: 860px;
+  margin: 0 auto;
+  padding-block: 56px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 40px;
+}
+h1, h2, h3 { margin: 0; line-height: 1.1; text-wrap: balance; font-stretch: 112%; }
+p { margin: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+header { display: flex; flex-direction: column; gap: 12px; }
+header h1 { font-size: clamp(2.4rem, 6vw, 3.6rem); font-weight: 800; }
+header p { color: var(--muted); max-width: 52ch; font-size: 1.1rem; }
+
+.tools { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.tool {
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: center;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px;
+}
+@media (max-width: 640px) { .tool { grid-template-columns: minmax(0, 1fr); } }
+.tool-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.tool h2 { font-size: 1.6rem; font-weight: 800; }
+.tool ul { margin: 0; padding-left: 1.1em; color: var(--muted); display: flex; flex-direction: column; gap: 2px; }
+.open {
+  align-self: flex-start; display: inline-block; margin-top: 4px; padding: .65em 1.2em; border-radius: 8px;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; text-decoration: none;
+}
+.open:hover { filter: brightness(1.08); }
+
+/* Small picture of a team card on the board */
+.mini { border: 1px solid var(--line); border-top: 6px solid #2f7de1; border-radius: 10px; padding: 12px 14px 14px; background: var(--bg); display: flex; flex-direction: column; gap: 2px; }
+.mini-name { font-weight: 700; font-size: .9rem; }
+.mini-name span { font-family: var(--mono); color: var(--muted); margin-right: 6px; }
+.mini-stage { font-size: 1.9rem; font-weight: 800; font-stretch: 112%; line-height: 1.05; margin-top: 6px; }
+.mini-sub { color: var(--muted); font-size: .85rem; }
+.mini-steps { display: flex; gap: 4px; margin-top: 12px; }
+.mini-steps i { flex: 1; height: 20px; border-radius: 4px; border: 1px solid var(--line); background: var(--panel); font: 600 .68rem/18px var(--mono); font-style: normal; text-align: center; color: var(--muted); }
+.mini-steps i.done { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.mini-steps i.now { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--ink); line-height: 16px; }
+
+.notes { display: flex; flex-direction: column; gap: 14px; }
+.notes h2 { font-size: 1.25rem; font-weight: 750; }
+.notes dl { margin: 0; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 12px 24px; }
+.notes dt { font-weight: 700; }
+.notes dd { margin: 0; color: var(--muted); max-width: 60ch; }
+@media (max-width: 640px) { .notes dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .notes dd { margin-bottom: 12px; } }
+
+footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--line); padding-top: 18px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Free for teachers</p>
+    <h1>Classroom Tools</h1>
+    <p>Tools for running math class from the projector. They work in your browser, with no sign-up, and nothing you type is sent anywhere.</p>
+  </header>
+
+  <main>
+    <ul class="tools">
+      <!-- To add a tool: put it in its own folder (for example "my-tool/index.html") and copy this <li> block. -->
+      <li class="tool">
+        <div class="mini" aria-hidden="true">
+          <span class="mini-name"><span>1</span>Primes</span>
+          <span class="mini-stage">Lock 3</span>
+          <span class="mini-sub">The Cannon Game</span>
+          <span class="mini-steps"><i class="done">1</i><i class="done">2</i><i class="now">3</i><i>4</i><i>F</i></span>
+        </div>
+        <div class="tool-body">
+          <h2>Breakout Board</h2>
+          <p>Run an escape-room style breakout on the projector. Teams come up to the computer and enter lock codes privately while the whole class sees each team's progress.</p>
+          <ul>
+            <li>Number, letter, direction, and typed-answer locks</li>
+            <li>Locks in order or in any order, with a countdown clock</li>
+            <li>Hints that show which digits of a wrong code were right</li>
+            <li>Save question sets and share them with other teachers</li>
+          </ul>
+          <a class="open" href="breakout/">Open Breakout Board</a>
+        </div>
+      </li>
+    </ul>
+  </main>
+
+  <section class="notes" aria-labelledby="notes-title">
+    <h2 id="notes-title">Good to know</h2>
+    <dl>
+      <dt>Which computer</dt>
+      <dd>Open the tools in Chrome or Edge on the computer connected to your projector. They also work in Safari and Firefox.</dd>
+      <dt>Where your work is saved</dt>
+      <dd>Everything you set up is saved in that browser on that computer. Nothing is stored online, so if you switch computers or clear your browser data, it won't come with you.</dd>
+      <dt>Backing up and sharing</dt>
+      <dd>In the Breakout Board, use Export to save your question sets as a file. Keep it somewhere safe, or send it to another teacher so they can Import it.</dd>
+      <dt>Student privacy</dt>
+      <dd>The tools don't collect student names, answers, or any other information. Nothing leaves the computer you're using.</dd>
+    </dl>
+  </section>
+
+  <footer>
+    <p>Made by a math teacher for other teachers.</p>
+  </footer>
+</div>
+</body>
+</html>

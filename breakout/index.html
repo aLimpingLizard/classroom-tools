@@ -1,0 +1,1863 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Run a classroom breakout on the projector. Teams enter lock codes privately and everyone sees each team's progress.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 28'%3E%3Cpath d='M7 12V8a5 5 0 0 1 10 0v4' fill='none' stroke='%23c2410c' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='3' y='12' width='18' height='14' rx='3' fill='%23c2410c'/%3E%3C/svg%3E">
+<title>Breakout Board</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@700&family=Josefin+Sans:wght@700&family=Fredoka:wght@600&family=Lilita+One&family=Patrick+Hand&family=Yatra+One&family=Berkshire+Swash&family=Bree+Serif&family=Suez+One&family=Mountains+of+Christmas:wght@700&family=Righteous&family=Poiret+One&family=Abril+Fatface&family=Pacifico&family=STIX+Two+Text:wght@700&family=Uncial+Antiqua&family=Comfortaa:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@500;600&family=Kalam:wght@700&family=Press+Start+2P&family=Creepster&display=swap">
+<style>
+/* Layout: graph-paper ground; setup is a two-column form, the game is a projector board of team cards under a big clock. */
+:root, .preset-graph {
+  --title: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --pattern: none; --pattern-size: auto;
+  --bg: #f3f6fa;
+  --panel: #ffffff;
+  --ink: #132036;
+  --muted: #5a6781;
+  --line: #d3dae6;
+  --grid: rgba(48, 92, 160, .08);
+  --accent: #9a5f00;
+  --accent-soft: #f7ead2;
+  --on-accent: #ffffff;
+  --ok: #1b8049;
+  --ok-soft: #dcf1e4;
+  --bad: #bf3328;
+  --bad-soft: #fbe2df;
+  --focus: #2563eb;
+  --scrim: rgba(12, 20, 34, .62);
+  --shadow: 0 1px 2px rgba(19, 32, 54, .06), 0 8px 24px rgba(19, 32, 54, .07);
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]), :root:not([data-theme="light"]) .preset-graph {
+    --bg: #0e1a1b; --panel: #152628; --ink: #e5eeec; --muted: #93a9a5; --line: #29403f;
+    --grid: rgba(200, 255, 240, .045); --accent: #e8a63a; --accent-soft: #3b2f18; --on-accent: #1a1205;
+    --ok: #46c985; --ok-soft: #173828; --bad: #ff7468; --bad-soft: #3e1e1b; --focus: #8ab6ff;
+    --scrim: rgba(0, 0, 0, .7); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"], :root[data-theme="dark"] .preset-graph {
+  --bg: #0e1a1b; --panel: #152628; --ink: #e5eeec; --muted: #93a9a5; --line: #29403f;
+  --grid: rgba(200, 255, 240, .045); --accent: #e8a63a; --accent-soft: #3b2f18; --on-accent: #1a1205;
+  --ok: #46c985; --ok-soft: #173828; --bad: #ff7468; --bad-soft: #3e1e1b; --focus: #8ab6ff;
+  --scrim: rgba(0, 0, 0, .7); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  color-scheme: dark;
+}
+
+/* Preset looks. Each one commits to a single palette, so it ignores light/dark mode. */
+.preset-chalk {
+  --title: "Kalam", "Comic Sans MS", cursive;
+  --bg: #1f3a32; --panel: #26463d; --ink: #f1f3ea; --muted: #b4c4b8; --line: #3d6054;
+  --grid: transparent; --accent: #f2d45c; --accent-soft: #3f4c36; --on-accent: #1f2a1c;
+  --ok: #8fe3a8; --ok-soft: #2c5442; --bad: #ff9a8a; --bad-soft: #573834; --focus: #9cd2ff;
+  --scrim: rgba(5, 15, 10, .72); --shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+.preset-blueprint {
+  --title: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --bg: #123d73; --panel: #174a8a; --ink: #eef5ff; --muted: #a9c3e6; --line: #3469ad;
+  --grid: rgba(255, 255, 255, .13); --accent: #ffd23f; --accent-soft: #2d5180; --on-accent: #10223c;
+  --ok: #6fe39d; --ok-soft: #1c5a5c; --bad: #ff8b7e; --bad-soft: #5a3552; --focus: #ffffff;
+  --scrim: rgba(4, 16, 38, .72); --shadow: 0 1px 2px rgba(0,0,0,.25), 0 8px 24px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+.preset-arcade {
+  --title: "Press Start 2P", ui-monospace, monospace;
+  --bg: #120b24; --panel: #1d1338; --ink: #f4efff; --muted: #a99cc9; --line: #3c2b6a;
+  --grid: rgba(255, 60, 200, .08); --accent: #ff3fb4; --accent-soft: #45184c; --on-accent: #ffffff;
+  --ok: #34f5c5; --ok-soft: #10433f; --bad: #ff6b6b; --bad-soft: #4a1a2a; --focus: #34f5c5;
+  --scrim: rgba(6, 2, 14, .78); --shadow: 0 0 0 1px rgba(255,63,180,.15), 0 8px 28px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+.preset-spooky {
+  --title: "Creepster", Georgia, serif;
+  --bg: #17121c; --panel: #231a2a; --ink: #f6ece0; --muted: #b9a99a; --line: #403148;
+  --grid: rgba(255, 140, 40, .05); --accent: #ff8a1f; --accent-soft: #4a2a14; --on-accent: #1a0d02;
+  --ok: #a6e05a; --ok-soft: #2f3f1c; --bad: #ff5c7a; --bad-soft: #4d1b2a; --focus: #c9a0ff;
+  --scrim: rgba(5, 2, 8, .78); --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 28px rgba(0,0,0,.4);
+  color-scheme: dark;
+}
+.preset-contrast {
+  --title: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --bg: #ffffff; --panel: #ffffff; --ink: #000000; --muted: #2e2e2e; --line: #000000;
+  --grid: transparent; --accent: #0040c1; --accent-soft: #dbe6ff; --on-accent: #ffffff;
+  --ok: #006b2e; --ok-soft: #d4f5dd; --bad: #b00000; --bad-soft: #ffdede; --focus: #ff8a00;
+  --scrim: rgba(0, 0, 0, .75); --shadow: none;
+  color-scheme: light;
+}
+.preset-contrast .card { border-width: 2px; border-top-width: 9px; }
+
+.setup-top h1, .board-head h1, .card-stage, .sheet-head h2, .banner strong, .msg strong { font-family: var(--title); }
+.preset-chalk .card-stage, .preset-chalk .board-head h1 { font-stretch: normal; }
+.preset-arcade .board-head h1, .preset-arcade .setup-top h1 { font-size: clamp(1.2rem, 2.6vw, 2rem); line-height: 1.4; }
+.preset-arcade .card-stage { font-size: 1.15rem; line-height: 1.5; }
+.preset-arcade .card-stage.long { font-size: .85rem; }
+.preset-arcade .sheet-head h2, .preset-arcade .msg strong, .preset-arcade .banner strong { font-size: 1.15rem; line-height: 1.5; }
+.preset-spooky .card-stage, .preset-spooky .board-head h1, .preset-spooky .setup-top h1, .preset-spooky .msg strong { letter-spacing: .03em; font-weight: 400; font-stretch: normal; }
+.preset-blueprint .board-head h1, .preset-blueprint .card-stage { font-weight: 600; letter-spacing: -.01em; }
+
+/* Season and holiday looks. Each is a single fixed palette with a faint motif pattern. */
+.preset-graph, .preset-chalk, .preset-blueprint, .preset-arcade, .preset-contrast, .preset-spooky { --pattern: none; --pattern-size: auto; --title-color: initial; --title-weight: initial; --title-stretch: initial; }
+.preset-fall {
+  --title: "Zilla Slab", Georgia, serif; --title-weight: 700; --title-stretch: normal; --title-color: initial;
+  --bg: #f3e3cf; --panel: #fffaf3; --ink: #3a2416; --muted: #735440; --line: #e2cdb5; --grid: transparent;
+  --accent: #c2410c; --accent-soft: #fbe0cc; --on-accent: #ffffff;
+  --ok: #2f7a3a; --ok-soft: #dcefd9; --bad: #b42318; --bad-soft: #fbe0dc; --focus: #1d4ed8;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0-15C10-8%2010%208%200%2015C-10%208-10-8%200-15Z%27%20fill%3D%27rgba%28194%2C65%2C12%2C.13%29%27%2F%3E%3Cpath%20d%3D%27M0%2012V19%27%20stroke%3D%27rgba%28194%2C65%2C12%2C.13%29%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-15C10-8%2010%208%200%2015C-10%208-10-8%200-15Z%27%20fill%3D%27rgba%28194%2C65%2C12%2C.13%29%27%2F%3E%3Cpath%20d%3D%27M0%2012V19%27%20stroke%3D%27rgba%28194%2C65%2C12%2C.13%29%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: light;
+}
+.preset-winter {
+  --title: "Josefin Sans", "Helvetica Neue", Arial, sans-serif; --title-weight: 700; --title-stretch: normal; --title-color: initial;
+  --bg: #e8f1f8; --panel: #ffffff; --ink: #0f2740; --muted: #4b627a; --line: #c9d9e6; --grid: transparent;
+  --accent: #2563eb; --accent-soft: #dbe8fd; --on-accent: #ffffff;
+  --ok: #0f7a5c; --ok-soft: #d5f0e6; --bad: #c2262e; --bad-soft: #fbe1e2; --focus: #7c3aed;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cg%20transform%3D%27translate%2835%2039%29%20rotate%28-16%29%27%3E%3Cg%20stroke%3D%27rgba%2837%2C99%2C235%2C.13%29%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M0-13V13M-11.3-6.5%2011.3%206.5M-11.3%206.5%2011.3-6.5%27%2F%3E%3Cpath%20d%3D%27M-3-10%200-7%203-10M-3%2010%200%207%203%2010%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28105%20106%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cg%20stroke%3D%27rgba%2837%2C99%2C235%2C.13%29%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M0-13V13M-11.3-6.5%2011.3%206.5M-11.3%206.5%2011.3-6.5%27%2F%3E%3Cpath%20d%3D%27M-3-10%200-7%203-10M-3%2010%200%207%203%2010%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 140px 140px;
+  color-scheme: light;
+}
+.preset-spring {
+  --title: "Fredoka", "Trebuchet MS", sans-serif; --title-weight: 600; --title-stretch: normal; --title-color: initial;
+  --bg: #f1f8e9; --panel: #ffffff; --ink: #233318; --muted: #566a48; --line: #d6e4c6; --grid: transparent;
+  --accent: #c7366b; --accent-soft: #fbe1ea; --on-accent: #ffffff;
+  --ok: #2e8540; --ok-soft: #dbf0d9; --bad: #c0392b; --bad-soft: #fbe0dc; --focus: #2563eb;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Ccircle%20cx%3D%270.0%27%20cy%3D%27-6.0%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%275.7%27%20cy%3D%27-1.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%273.5%27%20cy%3D%274.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-3.5%27%20cy%3D%274.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-5.7%27%20cy%3D%27-1.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20r%3D%273%27%20fill%3D%27rgba%28230%2C170%2C0%2C.3%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Ccircle%20cx%3D%270.0%27%20cy%3D%27-6.0%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%275.7%27%20cy%3D%27-1.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%273.5%27%20cy%3D%274.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-3.5%27%20cy%3D%274.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-5.7%27%20cy%3D%27-1.9%27%20r%3D%275%27%20fill%3D%27rgba%28217%2C70%2C122%2C.14%29%27%2F%3E%3Ccircle%20r%3D%273%27%20fill%3D%27rgba%28230%2C170%2C0%2C.3%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: light;
+}
+.preset-summer {
+  --title: "Lilita One", "Arial Black", sans-serif; --title-weight: 400; --title-stretch: normal; --title-color: initial;
+  --bg: #fff4d6; --panel: #ffffff; --ink: #12324a; --muted: #4a6578; --line: #f0dfb3; --grid: transparent;
+  --accent: #0a7ea1; --accent-soft: #d3f0f8; --on-accent: #ffffff;
+  --ok: #1b8a4a; --ok-soft: #d8f2e2; --bad: #d0341b; --bad-soft: #fde2dc; --focus: #7c3aed;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Ccircle%20r%3D%276%27%20fill%3D%27rgba%28235%2C150%2C0%2C.2%29%27%2F%3E%3Cg%20stroke%3D%27rgba%28235%2C150%2C0%2C.2%29%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M9.0%200.0L13.0%200.0%27%2F%3E%3Cpath%20d%3D%27M6.4%206.4L9.2%209.2%27%2F%3E%3Cpath%20d%3D%27M0.0%209.0L0.0%2013.0%27%2F%3E%3Cpath%20d%3D%27M-6.4%206.4L-9.2%209.2%27%2F%3E%3Cpath%20d%3D%27M-9.0%200.0L-13.0%200.0%27%2F%3E%3Cpath%20d%3D%27M-6.4%20-6.4L-9.2%20-9.2%27%2F%3E%3Cpath%20d%3D%27M-0.0%20-9.0L-0.0%20-13.0%27%2F%3E%3Cpath%20d%3D%27M6.4%20-6.4L9.2%20-9.2%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Ccircle%20r%3D%276%27%20fill%3D%27rgba%28235%2C150%2C0%2C.2%29%27%2F%3E%3Cg%20stroke%3D%27rgba%28235%2C150%2C0%2C.2%29%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M9.0%200.0L13.0%200.0%27%2F%3E%3Cpath%20d%3D%27M6.4%206.4L9.2%209.2%27%2F%3E%3Cpath%20d%3D%27M0.0%209.0L0.0%2013.0%27%2F%3E%3Cpath%20d%3D%27M-6.4%206.4L-9.2%209.2%27%2F%3E%3Cpath%20d%3D%27M-9.0%200.0L-13.0%200.0%27%2F%3E%3Cpath%20d%3D%27M-6.4%20-6.4L-9.2%20-9.2%27%2F%3E%3Cpath%20d%3D%27M-0.0%20-9.0L-0.0%20-13.0%27%2F%3E%3Cpath%20d%3D%27M6.4%20-6.4L9.2%20-9.2%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: light;
+}
+.preset-school {
+  --title: "Patrick Hand", "Comic Sans MS", cursive; --title-weight: 400; --title-stretch: normal; --title-color: #c62828;
+  --bg: #fbfaf4; --panel: #ffffff; --ink: #1f2937; --muted: #545d6b; --line: #d9dde6; --grid: transparent;
+  --accent: #c98f00; --accent-soft: #fdf0c8; --on-accent: #1f1a05;
+  --ok: #2d7d46; --ok-soft: #dcf0e1; --bad: #c62828; --bad-soft: #fde0e0; --focus: #2563eb;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2740%27%20height%3D%2732%27%3E%3Cpath%20d%3D%27M0%2031.5H40%27%20stroke%3D%27rgba%2837%2C99%2C235%2C.13%29%27%2F%3E%3C%2Fsvg%3E"); --pattern-size: 40px 32px;
+  color-scheme: light;
+}
+.preset-diwali {
+  --title: "Yatra One", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: #ffb627;
+  --bg: #2b0d1f; --panel: #3a1429; --ink: #fff1dc; --muted: #e0b9a4; --line: #5c2442; --grid: transparent;
+  --accent: #ffb627; --accent-soft: #4d2f17; --on-accent: #2b0d1f;
+  --ok: #6ee7a8; --ok-soft: #1f4033; --bad: #ff6b6b; --bad-soft: #4f1c25; --focus: #7dd3fc;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0-13C5-6%206%201%200%205C-6%201-5-6%200-13Z%27%20fill%3D%27rgba%28255%2C120%2C60%2C.22%29%27%2F%3E%3Cpath%20d%3D%27M-11%207Q0%2017%2011%207Z%27%20fill%3D%27rgba%28255%2C182%2C39%2C.16%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-13C5-6%206%201%200%205C-6%201-5-6%200-13Z%27%20fill%3D%27rgba%28255%2C120%2C60%2C.22%29%27%2F%3E%3Cpath%20d%3D%27M-11%207Q0%2017%2011%207Z%27%20fill%3D%27rgba%28255%2C182%2C39%2C.16%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: dark;
+}
+.preset-muertos {
+  --title: "Berkshire Swash", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: #ffae42;
+  --bg: #1d1030; --panel: #2a1842; --ink: #fff3e6; --muted: #c8b3d9; --line: #47306a; --grid: transparent;
+  --accent: #ff8a00; --accent-soft: #4a2a1c; --on-accent: #1d1030;
+  --ok: #3ddc97; --ok-soft: #173f35; --bad: #ff4f7b; --bad-soft: #4e1a33; --focus: #4fc3f7;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Ccircle%20cx%3D%277.0%27%20cy%3D%270.0%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%275.7%27%20cy%3D%274.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%272.2%27%20cy%3D%276.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-2.2%27%20cy%3D%276.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-5.7%27%20cy%3D%274.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-7.0%27%20cy%3D%270.0%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-5.7%27%20cy%3D%27-4.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-2.2%27%20cy%3D%27-6.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%272.2%27%20cy%3D%27-6.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%275.7%27%20cy%3D%27-4.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20r%3D%274%27%20fill%3D%27rgba%28255%2C79%2C123%2C.2%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Ccircle%20cx%3D%277.0%27%20cy%3D%270.0%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%275.7%27%20cy%3D%274.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%272.2%27%20cy%3D%276.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-2.2%27%20cy%3D%276.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-5.7%27%20cy%3D%274.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-7.0%27%20cy%3D%270.0%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-5.7%27%20cy%3D%27-4.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%27-2.2%27%20cy%3D%27-6.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%272.2%27%20cy%3D%27-6.7%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20cx%3D%275.7%27%20cy%3D%27-4.1%27%20r%3D%274%27%20fill%3D%27rgba%28255%2C138%2C0%2C.14%29%27%2F%3E%3Ccircle%20r%3D%274%27%20fill%3D%27rgba%28255%2C79%2C123%2C.2%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: dark;
+}
+.preset-thanks {
+  --title: "Bree Serif", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: initial;
+  --bg: #2e1f14; --panel: #3c2a1c; --ink: #fbecd9; --muted: #cdb29a; --line: #5a412d; --grid: transparent;
+  --accent: #f08c2e; --accent-soft: #4f3320; --on-accent: #2e1f14;
+  --ok: #9fd86b; --ok-soft: #34401f; --bad: #ff7a66; --bad-soft: #4f2620; --focus: #93c5fd;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cellipse%20rx%3D%2712%27%20ry%3D%279%27%20fill%3D%27rgba%28240%2C140%2C46%2C.12%29%27%2F%3E%3Cpath%20d%3D%27M0-8Q1-14%205-15%27%20stroke%3D%27rgba%28240%2C140%2C46%2C.12%29%27%20stroke-width%3D%272.4%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-15C10-8%2010%208%200%2015C-10%208-10-8%200-15Z%27%20fill%3D%27rgba%28240%2C140%2C46%2C.12%29%27%2F%3E%3Cpath%20d%3D%27M0%2012V19%27%20stroke%3D%27rgba%28240%2C140%2C46%2C.12%29%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: dark;
+}
+.preset-hanukkah {
+  --title: "Suez One", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: initial;
+  --bg: #0f1d3d; --panel: #172a52; --ink: #eef3ff; --muted: #a9b9da; --line: #2c4475; --grid: transparent;
+  --accent: #f2c94c; --accent-soft: #33372f; --on-accent: #0f1d3d;
+  --ok: #5ee0a0; --ok-soft: #18403a; --bad: #ff7a85; --bad-soft: #4a2236; --focus: #ffffff;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cg%20transform%3D%27translate%2835%2039%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0-13%2011.3%206.5H-11.3ZM0%2013%2011.3-6.5H-11.3Z%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C.09%29%27%20stroke-width%3D%271.8%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28105%20106%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-13%2011.3%206.5H-11.3ZM0%2013%2011.3-6.5H-11.3Z%27%20fill%3D%27none%27%20stroke%3D%27rgba%28255%2C255%2C255%2C.09%29%27%20stroke-width%3D%271.8%27%20stroke-linejoin%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 140px 140px;
+  color-scheme: dark;
+}
+.preset-christmas {
+  --title: "Mountains of Christmas", Georgia, serif; --title-weight: 700; --title-stretch: normal; --title-color: #ff7b7b;
+  --bg: #0f3324; --panel: #154330; --ink: #fbf5ea; --muted: #b9d2c3; --line: #2a5d45; --grid: transparent;
+  --accent: #f2c14e; --accent-soft: #3f4a24; --on-accent: #1a2a14;
+  --ok: #8be38f; --ok-soft: #235236; --bad: #ff9090; --bad-soft: #4d2a24; --focus: #ffffff;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0-14%2010%206H-10Z%27%20fill%3D%27rgba%28255%2C255%2C255%2C.07%29%27%2F%3E%3Crect%20x%3D%27-2%27%20y%3D%276%27%20width%3D%274%27%20height%3D%275%27%20fill%3D%27rgba%28255%2C255%2C255%2C.07%29%27%2F%3E%3Ccircle%20cx%3D%274%27%20cy%3D%27-1%27%20r%3D%272%27%20fill%3D%27rgba%28255%2C107%2C107%2C.3%29%27%2F%3E%3Ccircle%20cx%3D%27-3%27%20cy%3D%273%27%20r%3D%272%27%20fill%3D%27rgba%28255%2C107%2C107%2C.3%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cg%20stroke%3D%27rgba%28255%2C255%2C255%2C.07%29%27%20stroke-width%3D%272.2%27%20stroke-linecap%3D%27round%27%20fill%3D%27none%27%3E%3Cpath%20d%3D%27M0-13V13M-11.3-6.5%2011.3%206.5M-11.3%206.5%2011.3-6.5%27%2F%3E%3Cpath%20d%3D%27M-3-10%200-7%203-10M-3%2010%200%207%203%2010%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: dark;
+}
+.preset-kwanzaa {
+  --title: "Righteous", "Arial Black", sans-serif; --title-weight: 400; --title-stretch: normal; --title-color: #ef5a4c;
+  --bg: #161616; --panel: #232323; --ink: #f5f1e8; --muted: #bdb5a6; --line: #3a3a3a; --grid: transparent;
+  --accent: #f2c14e; --accent-soft: #3a3220; --on-accent: #161616;
+  --ok: #4cc36b; --ok-soft: #1d3a24; --bad: #ff7a6b; --bad-soft: #4a2420; --focus: #93c5fd;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27120%27%20height%3D%27120%27%3E%3Cg%20transform%3D%27translate%2830%2034%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M-12%200-6-7%200%200-6%207Z%27%20fill%3D%27rgba%28229%2C57%2C53%2C.16%29%27%2F%3E%3Cpath%20d%3D%27M2%200%208-7%2014%200%208%207Z%27%20fill%3D%27rgba%2846%2C160%2C80%2C.18%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2890%2091%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M-12%200-6-7%200%200-6%207Z%27%20fill%3D%27rgba%28229%2C57%2C53%2C.16%29%27%2F%3E%3Cpath%20d%3D%27M2%200%208-7%2014%200%208%207Z%27%20fill%3D%27rgba%2846%2C160%2C80%2C.18%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 120px 120px;
+  color-scheme: dark;
+}
+.preset-newyear {
+  --title: "Poiret One", "Didot", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: #e8c766;
+  --bg: #0d0d14; --panel: #181824; --ink: #f7f3e8; --muted: #b0aabf; --line: #2e2c40; --grid: transparent;
+  --accent: #e8c766; --accent-soft: #3a3424; --on-accent: #14110a;
+  --ok: #6ee7b7; --ok-soft: #1a3a30; --bad: #ff6b81; --bad-soft: #45202a; --focus: #a5b4fc;
+  --scrim: rgba(0,0,0,.72); --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.3);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27130%27%20height%3D%27130%27%3E%3Cg%20transform%3D%27translate%2832%2036%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0-13Q2-2%2013%200Q2%202%200%2013Q-2%202-13%200Q-2-2%200-13Z%27%20fill%3D%27rgba%28232%2C199%2C102%2C.14%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2898%2099%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-13Q2-2%2013%200Q2%202%200%2013Q-2%202-13%200Q-2-2%200-13Z%27%20fill%3D%27rgba%28232%2C199%2C102%2C.14%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 130px 130px;
+  color-scheme: dark;
+}
+.preset-lunar {
+  --title: "Abril Fatface", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: #c8102e;
+  --bg: #fdf3e4; --panel: #fffaf0; --ink: #4a0d0d; --muted: #7f4535; --line: #f0d2b8; --grid: transparent;
+  --accent: #b88a00; --accent-soft: #fbefc8; --on-accent: #3d0a0a;
+  --ok: #1f7a4a; --ok-soft: #d6efe0; --bad: #c8102e; --bad-soft: #fbdada; --focus: #2563eb;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cellipse%20rx%3D%2710%27%20ry%3D%278%27%20fill%3D%27rgba%28200%2C16%2C46%2C.13%29%27%2F%3E%3Crect%20x%3D%27-5%27%20y%3D%27-11%27%20width%3D%2710%27%20height%3D%273%27%20fill%3D%27rgba%28184%2C138%2C0%2C.3%29%27%2F%3E%3Crect%20x%3D%27-5%27%20y%3D%278%27%20width%3D%2710%27%20height%3D%273%27%20fill%3D%27rgba%28184%2C138%2C0%2C.3%29%27%2F%3E%3Cpath%20d%3D%27M0%2011V17%27%20stroke%3D%27rgba%28184%2C138%2C0%2C.3%29%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cellipse%20rx%3D%2710%27%20ry%3D%278%27%20fill%3D%27rgba%28200%2C16%2C46%2C.13%29%27%2F%3E%3Crect%20x%3D%27-5%27%20y%3D%27-11%27%20width%3D%2710%27%20height%3D%273%27%20fill%3D%27rgba%28184%2C138%2C0%2C.3%29%27%2F%3E%3Crect%20x%3D%27-5%27%20y%3D%278%27%20width%3D%2710%27%20height%3D%273%27%20fill%3D%27rgba%28184%2C138%2C0%2C.3%29%27%2F%3E%3Cpath%20d%3D%27M0%2011V17%27%20stroke%3D%27rgba%28184%2C138%2C0%2C.3%29%27%20stroke-width%3D%271.6%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: light;
+}
+.preset-valentine {
+  --title: "Pacifico", "Brush Script MT", cursive; --title-weight: 400; --title-stretch: normal; --title-color: #d6336c;
+  --bg: #fdeef3; --panel: #ffffff; --ink: #4a1028; --muted: #81496a; --line: #f5cfdc; --grid: transparent;
+  --accent: #d6336c; --accent-soft: #fbdbe6; --on-accent: #ffffff;
+  --ok: #2b8a5a; --ok-soft: #d9f0e3; --bad: #c2410c; --bad-soft: #fde4d6; --focus: #2563eb;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27130%27%20height%3D%27130%27%3E%3Cg%20transform%3D%27translate%2832%2036%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0%2011C-15%201-10-12%200-5C10-12%2015%201%200%2011Z%27%20fill%3D%27rgba%28214%2C51%2C108%2C.12%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%2898%2099%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0%2011C-15%201-10-12%200-5C10-12%2015%201%200%2011Z%27%20fill%3D%27rgba%28214%2C51%2C108%2C.12%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 130px 130px;
+  color-scheme: light;
+}
+.preset-pi {
+  --title: "STIX Two Text", "Times New Roman", serif; --title-weight: 700; --title-stretch: normal; --title-color: initial;
+  --bg: #f4f1fa; --panel: #ffffff; --ink: #1e1b3a; --muted: #57527a; --line: #dcd6ee; --grid: transparent;
+  --accent: #6d28d9; --accent-soft: #ece3fd; --on-accent: #ffffff;
+  --ok: #15803d; --ok-soft: #dcf3e3; --bad: #c2262e; --bad-soft: #fbe1e2; --focus: #0ea5e9;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cg%20transform%3D%27translate%2835%2039%29%20rotate%28-16%29%27%3E%3Ctext%20y%3D%279%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2728%27%20font-style%3D%27italic%27%20fill%3D%27rgba%28109%2C40%2C217%2C.14%29%27%3E%CF%80%3C%2Ftext%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28105%20106%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Ctext%20y%3D%275%27%20text-anchor%3D%27middle%27%20font-family%3D%27Georgia%2Cserif%27%20font-size%3D%2713%27%20fill%3D%27rgba%28109%2C40%2C217%2C.14%29%27%3E3.14159%3C%2Ftext%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 140px 140px;
+  color-scheme: light;
+}
+.preset-patrick {
+  --title: "Uncial Antiqua", Georgia, serif; --title-weight: 400; --title-stretch: normal; --title-color: #15803d;
+  --bg: #edf7ee; --panel: #ffffff; --ink: #10331d; --muted: #4a6752; --line: #cfe5d3; --grid: transparent;
+  --accent: #b88a00; --accent-soft: #fbefc8; --on-accent: #1f1a05;
+  --ok: #15803d; --ok-soft: #d9f0df; --bad: #c2262e; --bad-soft: #fbe1e2; --focus: #2563eb;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27140%27%20height%3D%27140%27%3E%3Cg%20transform%3D%27translate%2835%2039%29%20rotate%28-16%29%27%3E%3Ccircle%20cy%3D%27-6%27%20r%3D%275.5%27%20fill%3D%27rgba%2821%2C128%2C61%2C.13%29%27%2F%3E%3Ccircle%20cx%3D%27-5.6%27%20cy%3D%272.5%27%20r%3D%275.5%27%20fill%3D%27rgba%2821%2C128%2C61%2C.13%29%27%2F%3E%3Ccircle%20cx%3D%275.6%27%20cy%3D%272.5%27%20r%3D%275.5%27%20fill%3D%27rgba%2821%2C128%2C61%2C.13%29%27%2F%3E%3Cpath%20d%3D%27M0%204Q1%2010%204%2014%27%20stroke%3D%27rgba%2821%2C128%2C61%2C.13%29%27%20stroke-width%3D%272%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28105%20106%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Ccircle%20cy%3D%27-6%27%20r%3D%275.5%27%20fill%3D%27rgba%2821%2C128%2C61%2C.13%29%27%2F%3E%3Ccircle%20cx%3D%27-5.6%27%20cy%3D%272.5%27%20r%3D%275.5%27%20fill%3D%27rgba%2821%2C128%2C61%2C.13%29%27%2F%3E%3Ccircle%20cx%3D%275.6%27%20cy%3D%272.5%27%20r%3D%275.5%27%20fill%3D%27rgba%2821%2C128%2C61%2C.13%29%27%2F%3E%3Cpath%20d%3D%27M0%204Q1%2010%204%2014%27%20stroke%3D%27rgba%2821%2C128%2C61%2C.13%29%27%20stroke-width%3D%272%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 140px 140px;
+  color-scheme: light;
+}
+.preset-earth {
+  --title: "Comfortaa", "Trebuchet MS", sans-serif; --title-weight: 700; --title-stretch: normal; --title-color: #2f6b3a;
+  --bg: #e9f3ef; --panel: #ffffff; --ink: #0f2f2a; --muted: #4a6862; --line: #cde3dc; --grid: transparent;
+  --accent: #1d6fb8; --accent-soft: #dbe9f7; --on-accent: #ffffff;
+  --ok: #2f8a3e; --ok-soft: #dcf0dd; --bad: #c2410c; --bad-soft: #fde4d6; --focus: #7c3aed;
+  --scrim: rgba(15,15,25,.6); --shadow: 0 1px 2px rgba(0,0,0,.06), 0 8px 24px rgba(0,0,0,.07);
+  --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27rgba%2829%2C111%2C184%2C.13%29%27%20stroke-width%3D%271.6%27%3E%3Ccircle%20r%3D%2711%27%2F%3E%3Cellipse%20rx%3D%275%27%20ry%3D%2711%27%2F%3E%3Cpath%20d%3D%27M-11%200H11%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-15C10-8%2010%208%200%2015C-10%208-10-8%200-15Z%27%20fill%3D%27rgba%2829%2C111%2C184%2C.13%29%27%2F%3E%3Cpath%20d%3D%27M0%2012V19%27%20stroke%3D%27rgba%2829%2C111%2C184%2C.13%29%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px;
+  color-scheme: light;
+}
+.preset-spooky { --grid: transparent; --pattern: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%27150%27%20height%3D%27150%27%3E%3Cg%20transform%3D%27translate%2838%2042%29%20rotate%28-16%29%27%3E%3Cpath%20d%3D%27M0-3C-3-8-8-8-14-6C-11-3-11%201-14%204C-9%202-5%204-3%207C-2%204-1%203%200%203C1%203%202%204%203%207C5%204%209%202%2014%204C11%201%2011-3%2014-6C8-8%203-8%200-3Z%27%20fill%3D%27rgba%28255%2C138%2C31%2C.10%29%27%2F%3E%3C%2Fg%3E%3Cg%20transform%3D%27translate%28112%20114%29%20rotate%2818%29%20scale%28.85%29%27%3E%3Cpath%20d%3D%27M0-3C-3-8-8-8-14-6C-11-3-11%201-14%204C-9%202-5%204-3%207C-2%204-1%203%200%203C1%203%202%204%203%207C5%204%209%202%2014%204C11%201%2011-3%2014-6C8-8%203-8%200-3Z%27%20fill%3D%27rgba%28255%2C138%2C31%2C.10%29%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"); --pattern-size: 150px 150px; }
+
+/* Theme picker */
+.theme-groups { display: flex; flex-direction: column; gap: 16px; }
+.theme-group { display: flex; flex-direction: column; gap: 8px; }
+.themes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.theme-opt { display: flex; flex-direction: column; gap: 6px; cursor: pointer; }
+.theme-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.theme-prev {
+  height: 64px; border-radius: 10px; border: 2px solid var(--line); padding: 10px; display: flex; flex-direction: column; justify-content: space-between;
+  background-color: var(--bg); color: var(--ink);
+  background-image: var(--pattern), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--pattern-size), 12px 12px, 12px 12px;
+}
+.theme-prev b { font-family: var(--title); font-size: 1.05rem; font-weight: var(--title-weight, 700); line-height: 1.1; color: var(--title-color, var(--ink)); }
+.preset-arcade.theme-prev b { font-size: .8rem; font-weight: 400; }
+.preset-spooky.theme-prev b { font-weight: 400; font-size: 1.3rem; }
+.theme-prev span { display: flex; gap: 5px; }
+.theme-prev i { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+.theme-name { font-weight: 650; font-size: .9rem; }
+.theme-name small { display: block; font-weight: 400; color: var(--muted); font-size: .8rem; }
+.theme-opt input:checked + .theme-prev { outline: 3px solid var(--accent); outline-offset: 2px; }
+.theme-opt input:focus-visible + .theme-prev { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    var(--pattern),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--pattern-size), 28px 28px, 28px 28px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 16px;
+  line-height: 1.45;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { margin: 0; text-wrap: balance; font-stretch: 112%; line-height: 1.1; }
+p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: .6em 1.05em; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font-weight: 600; cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.quiet { background: transparent; }
+.btn.danger { color: var(--bad); }
+.btn[data-armed] { background: var(--bad); border-color: var(--bad); color: var(--panel); }
+.btn.big { font-size: 1.1rem; padding: .8em 1.4em; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- Setup ---------- */
+.setup-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.setup-top h1 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; }
+.setup-top p { color: var(--muted); max-width: 62ch; margin-top: 6px; }
+.setup-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 20px; align-items: start; }
+@media (max-width: 920px) { .setup-grid { grid-template-columns: minmax(0, 1fr); } }
+.col { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.panel h2 { font-size: 1.15rem; font-weight: 750; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field > span, .field-label { font-weight: 600; font-size: .92rem; }
+.field small, .help { color: var(--muted); font-size: .85rem; }
+input[type="text"], input[type="password"], input[type="number"], input:not([type]), select, textarea {
+  width: 100%; padding: .55em .7em; border: 1px solid var(--line); border-radius: 8px; background: var(--bg);
+}
+textarea { resize: vertical; min-height: 64px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 480px) { .row2 { grid-template-columns: minmax(0, 1fr); } }
+.seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.seg label { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border: 1px solid var(--line); border-radius: 10px; cursor: pointer; background: var(--bg); }
+.seg label:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.seg b { display: block; }
+.seg small { display: block; color: var(--muted); }
+@media (max-width: 480px) { .seg { grid-template-columns: minmax(0, 1fr); } }
+.check { display: flex; gap: 10px; align-items: center; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.stepper button { border: 0; background: var(--bg); width: 40px; height: 38px; cursor: pointer; font-size: 1.2rem; font-weight: 700; }
+.stepper output { min-width: 44px; text-align: center; font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; }
+.team-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px; }
+.team-field { display: flex; align-items: center; gap: 8px; }
+.swatch { width: 12px; height: 32px; border-radius: 4px; flex: none; }
+
+.lock-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.lock-row { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--bg); }
+.lock-head { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 170px) auto; gap: 8px; align-items: center; }
+@media (max-width: 560px) {
+  .lock-head { grid-template-columns: auto minmax(0, 1fr); }
+  .lock-head select, .lock-head .row-btns { grid-column: 1 / -1; }
+}
+.lock-letter { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; border: 1px solid var(--line); color: var(--muted); font-family: var(--mono); font-weight: 600; }
+.lock-head input, .lock-head select { background: var(--panel); }
+.row-btns { display: flex; gap: 4px; }
+.row-btns button { border: 0; background: transparent; color: var(--muted); border-radius: 6px; height: 36px; min-width: 32px; padding: 0 6px; cursor: pointer; }
+.row-btns button:hover:not(:disabled) { color: var(--ink); background: var(--panel); }
+.row-btns button:disabled { opacity: .35; cursor: default; }
+.ans-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.ans-grid.multi { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.ans-field { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; min-width: 0; }
+.ans-field input { font-family: var(--mono); background: var(--panel); }
+.ans-field span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.home-link { display: inline-block; margin-bottom: 10px; color: var(--muted); font-weight: 600; text-decoration: none; }
+.home-link:hover { color: var(--ink); text-decoration: underline; }
+.setbar { margin-bottom: 20px; }
+.setbar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+@media (max-width: 600px) { .setbar-row { grid-template-columns: minmax(0, 1fr); } }
+.setbar-gap { flex: 1; }
+.setbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.btn.sm { padding: .4em .8em; font-size: .9rem; }
+.note-box summary { cursor: pointer; color: var(--muted); font-size: .88rem; width: fit-content; }
+.note-box input { margin-top: 6px; background: var(--panel); }
+.note-field input { font-family: var(--display); }
+.lock-note { text-align: center; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); font-weight: 600; }
+.io-text { font-family: var(--mono); font-size: .85rem; min-height: 160px; }
+.setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.errors { flex-basis: 100%; color: var(--bad); }
+.errors ul { margin: 0; padding-left: 1.2em; }
+
+/* ---------- Board ---------- */
+.board-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 32px; align-items: center; margin-bottom: 18px; }
+.board-head h1 { font-size: clamp(2rem, 4.4vw, 3.4rem); font-weight: 800; }
+.mission { color: var(--muted); margin-top: 8px; font-size: 1.1rem; max-width: 60ch; }
+.clock-block { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: flex-end; }
+.clock { text-align: right; }
+.clock-time { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; font-size: clamp(3rem, 7vw, 5.6rem); line-height: 1; letter-spacing: -.02em; }
+.clock-time.warn { color: var(--accent); }
+.clock-time.crit { color: var(--bad); }
+.clock-label { font-family: var(--mono); color: var(--muted); font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; }
+.head-actions { display: flex; flex-direction: column; gap: 8px; }
+@media (max-width: 760px) {
+  .board-head { grid-template-columns: minmax(0, 1fr); }
+  .clock-block { justify-content: space-between; }
+  .clock { text-align: left; }
+  .head-actions { flex-direction: row; flex-wrap: wrap; }
+}
+.how { margin: 0 0 16px; color: var(--muted); font-size: 1.05rem; }
+
+.banner { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 24px; padding: 12px 18px; border: 1px solid var(--line); background: var(--panel); border-radius: 10px; margin-bottom: 16px; }
+.banner strong { font-size: 1.25rem; font-stretch: 112%; }
+.standings { display: flex; flex-wrap: wrap; gap: 8px 22px; list-style: none; margin: 0; padding: 0; font-size: 1.05rem; }
+.standings b { font-family: var(--mono); }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.card {
+  text-align: left; display: flex; flex-direction: column; gap: 2px;
+  padding: 14px 18px 18px; border: 1px solid var(--line); border-top: 6px solid var(--team);
+  border-radius: 10px; background: var(--panel); cursor: pointer;
+}
+.card:hover { border-color: var(--muted); border-top-color: var(--team); }
+.card-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.card-name { font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; min-width: 0; }
+.card-num { font-family: var(--mono); color: var(--muted); font-weight: 600; margin-right: 8px; }
+.card-hints { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.card-stage { font-size: clamp(2rem, 3vw, 2.6rem); font-weight: 800; font-stretch: 112%; line-height: 1.05; overflow-wrap: anywhere; }
+.card-stage.long { font-size: clamp(1.4rem, 2vw, 1.8rem); }
+.card-sub { color: var(--muted); font-size: 1rem; min-height: 1.45em; }
+.steps { display: flex; gap: 4px; margin-top: auto; padding-top: 14px; }
+.step { flex: 1; min-width: 0; height: 26px; border-radius: 5px; border: 1px solid var(--line); background: var(--bg); display: grid; place-items: center; overflow: hidden; font-family: var(--mono); font-size: .75rem; font-weight: 600; color: var(--muted); }
+.step.done { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.step.now { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--ink); }
+.card-sub.bad { color: var(--bad); font-weight: 650; font-variant-numeric: tabular-nums; }
+.card-sub.ended { font-weight: 650; }
+.zoom { display: grid; grid-template-columns: 2.5em minmax(4.5em, 1fr) 2.5em; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.zoom button { display: grid; place-items: center; height: 2.3em; padding: 0; border: 0; background: transparent; color: var(--ink); font: 600 .95rem/1 var(--display); font-variant-numeric: tabular-nums; cursor: pointer; }
+.zoom button + button { border-left: 1px solid var(--line); }
+.zoom #zoom-out, .zoom #zoom-in { font-size: 1.15rem; }
+.adv summary { cursor: pointer; font-weight: 600; font-size: .92rem; width: fit-content; }
+.adv-body { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; }
+.timing-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; align-items: end; }
+@media (max-width: 480px) { .timing-grid { grid-template-columns: minmax(0, 1fr); } }
+.zoom button:hover { background: var(--panel); }
+.zoom button[aria-pressed="true"] { background: var(--accent-soft); }
+.wrap:has(> #board:not([hidden])) { padding-block: 16px; }
+.card.locked { border-color: var(--bad); border-top-color: var(--team); }
+.card.escaped { background: var(--ok-soft); }
+.card.escaped .card-stage { color: var(--ok); }
+.card.waiting { opacity: .75; }
+
+/* ---------- Overlays ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet { width: min(680px, 100%); max-height: 100%; overflow: auto; background: var(--panel); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.35); border-top: 8px solid var(--team, var(--accent)); }
+.sheet.small { width: min(400px, 100%); }
+.sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sheet-head h2 { font-size: clamp(1.6rem, 3.5vw, 2.2rem); font-weight: 800; }
+.picker { display: flex; flex-wrap: wrap; gap: 8px; }
+.pick { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; font-weight: 650; }
+.pick[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.pick:disabled { color: var(--ok); cursor: default; opacity: .8; }
+.pick svg { width: 18px; height: 22px; }
+.lock-title { text-align: center; display: flex; flex-direction: column; gap: 4px; }
+.lock-title h3 { font-size: 1.5rem; font-weight: 750; }
+.lock-title p { color: var(--muted); }
+.slots-wrap { position: relative; border-radius: 12px; padding: 6px; }
+.slots-wrap:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
+.slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.slot { width: clamp(42px, 9vw, 62px); height: clamp(54px, 11vw, 78px); border: 2px solid var(--line); border-radius: 10px; display: grid; place-items: center; background: var(--bg); }
+.slot.current { border-color: var(--accent); }
+.slot.filled::after { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); }
+.ghost { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: text; border: 0; font-size: 16px; }
+.text-answer { font-family: var(--mono); font-size: 1.6rem; text-align: center; padding: .6em; letter-spacing: .15em; }
+.dpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(2, 56px); gap: 8px; justify-content: center; }
+.dpad button { border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 1.5rem; cursor: pointer; }
+.dpad button:active { background: var(--bg); }
+.dpad .u { grid-column: 2; grid-row: 1; }
+.dpad .l { grid-column: 1; grid-row: 2; }
+.dpad .d { grid-column: 2; grid-row: 2; }
+.dpad .r { grid-column: 3; grid-row: 2; }
+.entry-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.note { text-align: center; color: var(--muted); font-size: .92rem; }
+.msg { text-align: center; padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.msg svg { width: 84px; height: 98px; }
+.msg strong { font-size: clamp(1.6rem, 4vw, 2.4rem); font-stretch: 112%; line-height: 1.1; }
+.msg p { color: var(--muted); font-size: 1.1rem; }
+.msg.ok { color: var(--ok); }
+.msg.bad { color: var(--bad); }
+.msg .count { font-family: var(--mono); font-weight: 600; }
+.marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.mark { width: clamp(42px, 9vw, 62px); height: clamp(54px, 11vw, 78px); border-radius: 10px; display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; border: 2px solid; }
+.mark.ok { color: var(--ok); border-color: var(--ok); background: var(--ok-soft); }
+.mark.no { color: var(--bad); border-color: var(--bad); background: var(--bad-soft); }
+.last-try { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.last-try .marks { gap: 6px; }
+.last-try .mark { width: 34px; height: 40px; font-size: 1.1rem; border-width: 1px; border-radius: 6px; }
+.btn.link { border: 0; background: none; color: var(--accent); text-decoration: underline; padding: .2em .4em; font-weight: 600; }
+.pop { animation: pop .45s cubic-bezier(.2,1.4,.4,1); }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.shake { animation: shake .4s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20%,60% { transform: translateX(-10px); } 40%,80% { transform: translateX(10px); } }
+@media (prefers-reduced-motion: reduce) { .pop, .shake { animation: none; } .card { transition: none; } }
+
+/* Teacher panel */
+.tp { width: min(900px, 100%); }
+.tp-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tp-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+.tp-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 640px; }
+.tp-table th, .tp-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tp-table tr:last-child td { border-bottom: 0; }
+.tp-table th { font-family: var(--mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); font-weight: 600; }
+.tp-table .btn { padding: .35em .7em; font-size: .88rem; }
+.tp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.tp-team { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.err { color: var(--bad); }
+.setup-top h1, .board-head h1, .card-stage, .sheet-head h2, .banner strong, .msg strong { font-weight: var(--title-weight, 800); font-stretch: var(--title-stretch, 112%); }
+.setup-top h1, .board-head h1 { color: var(--title-color, var(--ink)); }
+</style>
+<style>img{max-width:100%}</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="setup-top">
+      <div>
+        <a class="home-link" href="../">&larr; All classroom tools</a>
+        <p class="eyebrow">Breakout setup</p>
+        <h1>Build your breakout</h1>
+        <p>Set up teams and locks, then open the board on the projector.</p>
+      </div>
+    </div>
+
+    <div class="panel setbar">
+      <div class="setbar-row">
+        <label class="field"><span>Question set</span><select id="set-select"></select></label>
+        <label class="field"><span>Set name</span><input id="set-name" type="text" autocomplete="off" maxlength="80"></label>
+      </div>
+      <div class="setbar-actions">
+        <button type="button" class="btn sm" id="set-new">New</button>
+        <button type="button" class="btn sm" id="set-dup">Duplicate</button>
+        <button type="button" class="btn sm danger" id="set-del">Delete</button>
+        <span class="setbar-gap"></span>
+        <button type="button" class="btn sm" id="set-export">Export set</button>
+        <button type="button" class="btn sm" id="set-export-all">Export all</button>
+        <button type="button" class="btn sm" id="set-import">Import</button>
+      </div>
+      <p class="help" id="set-status" role="status">Sets are saved in this browser. Export them to keep a backup.</p>
+    </div>
+
+    <div class="setup-grid">
+      <div class="col">
+        <div class="panel">
+          <h2>Game</h2>
+          <label class="field"><span>Title on the board</span><input id="cfg-title" type="text" autocomplete="off"></label>
+          <label class="field"><span>Story or instructions (optional)</span><textarea id="cfg-mission" rows="2"></textarea></label>
+          <div class="row2">
+            <label class="field"><span>Time limit (minutes)</span><input id="cfg-minutes" type="number" min="0" max="180" step="1"><small>0 counts up with no limit</small></label>
+            <label class="field"><span>Wait after a wrong code</span>
+              <select id="cfg-lockout">
+                <option value="0">No wait</option>
+                <option value="10">10 seconds</option>
+                <option value="20">20 seconds</option>
+                <option value="30">30 seconds</option>
+                <option value="60">1 minute</option>
+                <option value="120">2 minutes</option>
+              </select>
+              <small>Stops teams from guessing</small>
+            </label>
+          </div>
+          <div class="row2">
+            <label class="field"><span>Hints per team</span>
+              <select id="cfg-hints">
+                <option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+              </select>
+              <small>Give them from the Teacher panel, or teams spend them to check a code</small>
+            </label>
+            <label class="field"><span>Teacher PIN (optional)</span><input id="cfg-pin" type="password" inputmode="numeric" autocomplete="off"><small>Locks the Teacher panel and this setup page</small></label>
+          </div>
+          <label class="check"><input type="checkbox" id="cfg-hintcheck"> Teams can spend a hint to see which digits, letters, or moves of a wrong code were right</label>
+          <div class="field">
+            <span class="field-label">Lock order</span>
+            <div class="seg">
+              <label><input type="radio" name="order" value="seq" id="order-seq"><span><b>In order</b><small>Lock A, then B, then C</small></span></label>
+              <label><input type="radio" name="order" value="any" id="order-any"><span><b>Any order</b><small>Teams choose which lock to try</small></span></label>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" id="cfg-sound"> Play a sound when a lock opens</label>
+          <details class="adv">
+            <summary>Advanced: how long pop-ups stay open</summary>
+            <div class="adv-body">
+              <p class="help">In seconds. Use 0 to keep a pop-up open until someone clicks Close.</p>
+              <div class="timing-grid">
+                <label class="field"><span>Correct code</span><input type="number" id="tm-correct" data-timing="correct" min="0" max="120" step="0.5"></label>
+                <label class="field"><span>Wrong code</span><input type="number" id="tm-wrong" data-timing="wrong" min="0" max="120" step="0.5"></label>
+                <label class="field"><span>Hint offer and hint results</span><input type="number" id="tm-hint" data-timing="hint" min="0" max="120" step="0.5"></label>
+                <label class="field"><span>Wait, paused, and time's up notices</span><input type="number" id="tm-notice" data-timing="notice" min="0" max="120" step="0.5"></label>
+                <label class="field"><span>Team escaped</span><input type="number" id="tm-escaped" data-timing="escaped" min="0" max="120" step="0.5"></label>
+                <label class="field"><span>Close the code screen if nobody types for</span><input type="number" id="tm-idle" data-timing="idle" min="0" max="600" step="5"></label>
+              </div>
+              <div><button type="button" class="btn sm" id="tm-reset">Use the default times</button></div>
+            </div>
+          </details>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Teams</h2>
+            <div class="stepper" aria-label="Number of teams">
+              <button type="button" id="team-minus" aria-label="Remove a team">−</button>
+              <output id="team-count">4</output>
+              <button type="button" id="team-plus" aria-label="Add a team">+</button>
+            </div>
+          </div>
+          <div class="team-list" id="team-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Look</h2>
+          <div class="theme-groups" id="themes" role="radiogroup" aria-label="Board theme"></div>
+        </div>
+
+        <div class="panel">
+          <h2>Start over</h2>
+          <p class="help">Erase every saved set, setting, PIN and game in progress, and go back to the sample set. This can't be undone, so export anything you want to keep first.</p>
+          <div><button type="button" class="btn danger" id="reset-all">Reset everything</button></div>
+        </div>
+      </div>
+
+      <div class="col">
+        <div class="panel">
+          <div class="panel-head">
+            <h2>Locks</h2>
+            <div class="tp-row">
+              <label class="check"><input type="checkbox" id="cfg-perteam"> Different answers for each team</label>
+              <label class="check"><input type="checkbox" id="cfg-reveal"> Show answers</label>
+            </div>
+          </div>
+          <ol class="lock-list" id="lock-list"></ol>
+          <div><button type="button" class="btn" id="add-lock">+ Add a lock</button></div>
+        </div>
+
+        <div class="setup-actions">
+          <div id="setup-errors" class="errors" role="alert"></div>
+          <button type="button" class="btn primary big" id="btn-resume" hidden>Back to the game</button>
+          <button type="button" class="btn primary big" id="btn-new">Open the board</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOARD -->
+  <section id="board" hidden>
+    <header class="board-head">
+      <div>
+        <h1 id="board-title"></h1>
+        <p class="mission" id="board-mission"></p>
+      </div>
+      <div class="clock-block">
+        <div class="clock">
+          <div class="clock-time" id="clock">00:00</div>
+          <div class="clock-label" id="clock-label">left</div>
+        </div>
+        <div class="head-actions">
+          <button type="button" class="btn primary" id="btn-start">Start</button>
+          <button type="button" class="btn quiet" id="btn-teacher">Teacher</button>
+          <button type="button" class="btn quiet" id="btn-full">Full screen</button>
+          <div class="zoom" role="group" aria-label="Board size">
+            <button type="button" id="zoom-out" aria-label="Make the board smaller">&minus;</button>
+            <button type="button" id="zoom-fit" title="Fit everything on the screen">Fit</button>
+            <button type="button" id="zoom-in" aria-label="Make the board bigger">+</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+    <p class="how" id="board-how"></p>
+    <div class="cards" id="cards"></div>
+  </section>
+</div>
+
+<!-- Code entry -->
+<div class="overlay" id="entry" hidden>
+  <div class="sheet" id="entry-sheet" role="dialog" aria-modal="true" aria-labelledby="entry-title" tabindex="-1">
+    <div class="sheet-head">
+      <div><p class="eyebrow" id="entry-eyebrow"></p><h2 id="entry-title"></h2></div>
+      <button type="button" class="btn quiet" id="entry-close">Close</button>
+    </div>
+    <div id="entry-body" style="display:flex;flex-direction:column;gap:18px"></div>
+  </div>
+</div>
+
+<!-- Teacher panel -->
+<div class="overlay" id="teacher" hidden>
+  <div class="sheet tp" role="dialog" aria-modal="true" aria-labelledby="tp-title">
+    <div class="sheet-head">
+      <div><p class="eyebrow">Only for you</p><h2 id="tp-title">Teacher panel</h2></div>
+      <button type="button" class="btn quiet" id="tp-close">Close</button>
+    </div>
+    <div id="tp-body" style="display:flex;flex-direction:column;gap:18px"></div>
+  </div>
+</div>
+
+<!-- Import / export -->
+<div class="overlay" id="io" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="io-title">
+    <div class="sheet-head">
+      <div><p class="eyebrow" id="io-eyebrow"></p><h2 id="io-title"></h2></div>
+      <button type="button" class="btn quiet" id="io-close">Close</button>
+    </div>
+    <div id="io-body" style="display:flex;flex-direction:column;gap:14px"></div>
+  </div>
+</div>
+
+<!-- PIN -->
+<div class="overlay" id="pin" hidden>
+  <form class="sheet small" id="pin-form" role="dialog" aria-modal="true" aria-labelledby="pin-title">
+    <h2 id="pin-title">Teacher PIN</h2>
+    <input type="password" id="pin-input" inputmode="numeric" autocomplete="off" aria-label="Teacher PIN">
+    <p class="err" id="pin-err" hidden>That PIN doesn't match.</p>
+    <div class="tp-row" style="justify-content:flex-end">
+      <button type="button" class="btn" id="pin-cancel">Cancel</button>
+      <button type="submit" class="btn primary">Unlock</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(() => {
+  const KEY = 'breakout-board-v1';
+  const COLORS = ['#2f7de1','#e0533d','#1fa067','#9b5ce0','#d99016','#1aa3b8','#d6457f','#6f9a1f','#6d5cff','#c4632b','#3b9c9c','#8c6d46'];
+  const NAMES = ['Primes','Vectors','Radicals','Tangents','Integers','Matrices','Fractals','Cosines','Exponents','Polygons','Quotients','Asymptotes'];
+  const TYPES = {
+    number: { name: 'Number lock', help: 'Digits only, like 347 or 1208.', ph: 'e.g. 347' },
+    word:   { name: 'Letter lock', help: 'Letters only, like SLOPE. Capitals don’t matter.', ph: 'e.g. SLOPE' },
+    dir:    { name: 'Direction lock', help: 'Use U, D, L, R for up, down, left, right, like UURDL. Students enter it with the arrow keys.', ph: 'e.g. UURDL' },
+    text:   { name: 'Typed answer', help: 'Any answer, like -2.5 or x=4. Capitals and spaces are ignored, and 0.5 matches .5.', ph: 'e.g. -2.5' }
+  };
+  const THEMES = [
+    { id: 'graph', group: 'classic', name: 'Graph paper', note: 'Follows light or dark mode' },
+    { id: 'chalk', group: 'classic', name: 'Chalkboard' },
+    { id: 'blueprint', group: 'classic', name: 'Blueprint' },
+    { id: 'arcade', group: 'classic', name: 'Arcade' },
+    { id: 'contrast', group: 'classic', name: 'Projector contrast', note: 'For washed-out screens' },
+    { id: 'fall', group: 'season', name: 'Fall' },
+    { id: 'winter', group: 'season', name: 'Winter' },
+    { id: 'spring', group: 'season', name: 'Spring' },
+    { id: 'summer', group: 'season', name: 'Summer' },
+    { id: 'school', group: 'holiday', name: 'Back to School', note: 'Aug to Sept' },
+    { id: 'spooky', group: 'holiday', name: 'Halloween', note: 'Oct 31' },
+    { id: 'diwali', group: 'holiday', name: 'Diwali', note: 'Oct or Nov' },
+    { id: 'muertos', group: 'holiday', name: 'D\u00eda de los Muertos', note: 'Nov 1 to 2' },
+    { id: 'thanks', group: 'holiday', name: 'Thanksgiving', note: 'Nov' },
+    { id: 'hanukkah', group: 'holiday', name: 'Hanukkah', note: 'Nov or Dec' },
+    { id: 'christmas', group: 'holiday', name: 'Christmas', note: 'Dec 25' },
+    { id: 'kwanzaa', group: 'holiday', name: 'Kwanzaa', note: 'Dec 26 to Jan 1' },
+    { id: 'newyear', group: 'holiday', name: "New Year\u2019s", note: 'Jan 1' },
+    { id: 'lunar', group: 'holiday', name: 'Lunar New Year', note: 'Jan or Feb' },
+    { id: 'valentine', group: 'holiday', name: "Valentine\u2019s Day", note: 'Feb 14' },
+    { id: 'pi', group: 'holiday', name: 'Pi Day', note: 'Mar 14' },
+    { id: 'patrick', group: 'holiday', name: "St. Patrick\u2019s Day", note: 'Mar 17' },
+    { id: 'earth', group: 'holiday', name: 'Earth Day', note: 'Apr 22' }
+  ];
+
+  const TIMING = { correct: 2.5, wrong: 3, hint: 8, notice: 5, escaped: 5, idle: 30 };
+  function cleanTiming(o) {
+    const out = {};
+    for (const k in TIMING) {
+      const v = parseFloat(o && o[k]);
+      out[k] = Number.isFinite(v) ? Math.max(0, Math.min(k === 'idle' ? 600 : 120, v)) : TIMING[k];
+    }
+    return out;
+  }
+  const T = k => { const v = config && config.timing ? config.timing[k] : TIMING[k]; return v > 0 ? v * 1000 : 0; };
+  const DEFAULTS = {
+    timing: Object.assign({}, TIMING),
+    title: 'Unit 3 Review Breakout',
+    mission: 'The answer key is locked in the vault. Open every lock before time runs out.',
+    minutes: 30, lockout: 20, hints: 2, pin: '', order: 'any', sound: true, theme: 'graph', hintCheck: true,
+    perTeam: false, reveal: false,
+    teams: ['Primes', 'Vectors', 'Radicals', 'Tangents'],
+    locks: [
+      { label: 'Lock A', type: 'number', answers: ['347'] },
+      { label: 'Lock B', type: 'number', answers: ['1208'] },
+      { label: 'Lock C', type: 'word', answers: ['SLOPE'] },
+      { label: 'Lock D', type: 'dir', answers: ['UURDL'] }
+    ]
+  };
+
+  const KEY2 = 'breakout-board-v2';
+  let sets = [], currentId = null, games = {};
+  let config, game = null;
+  const $ = s => document.querySelector(s);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const uid = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const str = (v, fb, max) => typeof v === 'string' ? v.slice(0, max) : (typeof v === 'number' ? String(v).slice(0, max) : fb);
+  const clampInt = (v, lo, hi, fb) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : fb; };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const letterOf = i => String.fromCharCode(65 + (i % 26)) + (i >= 26 ? Math.floor(i / 26) : '');
+  const ordinal = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+
+  function cleanConfig(c) {
+    const d = clone(DEFAULTS);
+    if (!c || typeof c !== 'object') return d;
+    const out = Object.assign(d, {
+      title: str(c.title, d.title, 120),
+      mission: str(c.mission, '', 500),
+      minutes: clampInt(c.minutes, 0, 180, d.minutes),
+      lockout: [0, 10, 20, 30, 60, 120].includes(+c.lockout) ? +c.lockout : d.lockout,
+      hints: clampInt(c.hints, 0, 5, d.hints),
+      hintCheck: c.hintCheck !== false,
+      timing: cleanTiming(c.timing),
+      pin: str(c.pin, '', 20),
+      order: c.order === 'seq' ? 'seq' : 'any',
+      sound: c.sound !== false,
+      theme: THEMES.some(t => t.id === c.theme) ? c.theme : 'graph',
+      perTeam: !!c.perTeam,
+      reveal: false
+    });
+    if (Array.isArray(c.teams) && c.teams.length) out.teams = c.teams.slice(0, 12).map((n, i) => str(n, 'Team ' + (i + 1), 40));
+    if (Array.isArray(c.locks) && c.locks.length) {
+      out.locks = c.locks.slice(0, 26).map((L, i) => {
+        L = L && typeof L === 'object' ? L : {};
+        return {
+          label: str(L.label, 'Lock ' + letterOf(i), 80),
+          type: TYPES[L.type] ? L.type : 'text',
+          answers: Array.isArray(L.answers) ? L.answers.slice(0, 12).map(a => str(a, '', 60)) : [str(L.answer, '', 60)],
+          note: str(L.note, '', 200)
+        };
+      });
+    }
+    out.locks.forEach(L => { while (L.answers.length < out.teams.length) L.answers.push(''); });
+    return out;
+  }
+  function exampleSets() {
+    return [
+      { id: uid(), name: 'Unit 3 Review (sample)', config: cleanConfig(DEFAULTS) }
+    ];
+  }
+  const current = () => sets.find(s => s.id === currentId);
+  function bindCurrent() { config = current().config; game = games[currentId] || null; }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY2);
+      if (raw) {
+        const d = JSON.parse(raw);
+        sets = Array.isArray(d.sets) ? d.sets.map(s => ({ id: str(s.id, uid(), 40), name: str(s.name, 'Untitled set', 80), config: cleanConfig(s.config) })) : [];
+        sets.forEach(s => {
+          if (s.name === 'Escape Room 203') s.name = 'Transformations of f(x)';
+          if (s.config.title === 'Escape Room 203') s.config.title = 'Transformations of f(x)';
+          if (s.config.mission === 'Module 2, Topic 1 review: transforming and comparing linear functions. Crack each lock and show your work on your work sheet.') s.config.mission = '';
+        });
+        currentId = d.currentId;
+        games = d.games && typeof d.games === 'object' ? d.games : {};
+      } else {
+        const old = localStorage.getItem(KEY);
+        if (old) {
+          const d = JSON.parse(old);
+          if (d && d.config) {
+            const mine = { id: uid(), name: str(d.config.title, 'My breakout', 80) || 'My breakout', config: cleanConfig(d.config) };
+            sets = [mine, ...exampleSets()];
+            currentId = mine.id;
+            if (d.game) games[mine.id] = d.game;
+          }
+        }
+      }
+    } catch (e) {}
+    if (!sets.length) { sets = exampleSets(); currentId = sets[0].id; }
+    if (!sets.some(s => s.id === currentId)) currentId = sets[0].id;
+    bindCurrent();
+  }
+  function applyTheme() { document.body.className = 'preset-' + config.theme; }
+  function renderThemes() {
+    const groups = [['classic', 'Classic'], ['season', 'Seasons'], ['holiday', 'Holidays']];
+    $('#themes').innerHTML = groups.map(([g, label]) => `
+      <div class="theme-group"><span class="eyebrow">${label}</span><div class="themes-grid">${THEMES.filter(t => t.group === g).map(t => `
+        <label class="theme-opt">
+          <input type="radio" name="theme" value="${t.id}" id="theme-${t.id}">
+          <span class="theme-prev preset-${t.id}" aria-hidden="true">
+            <b>Lock 2</b>
+            <span><i style="background:var(--accent)"></i><i style="background:var(--ok)"></i><i style="background:var(--bad)"></i></span>
+          </span>
+          <span class="theme-name">${t.name}${t.note ? `<small>${t.note}</small>` : ''}</span>
+        </label>`).join('')}</div></div>`).join('');
+  }
+  function resetAll() {
+    try { localStorage.removeItem(KEY); localStorage.removeItem(KEY2); } catch (e) {}
+    sets = exampleSets(); currentId = sets[0].id; games = {};
+    bindCurrent(); save();
+    applyTheme(); renderSetup();
+    setStatus('Everything was erased. The sample set is back.');
+    const b = $('#reset-all');
+    b.textContent = 'Everything is reset';
+    setTimeout(() => { b.textContent = 'Reset everything'; }, 2500);
+  }
+  function save() {
+    if (game) games[currentId] = game; else delete games[currentId];
+    try { localStorage.setItem(KEY2, JSON.stringify({ sets, currentId, games })); } catch (e) {}
+  }
+
+  /* ---------- answers ---------- */
+  function norm(type, s) {
+    s = String(s || '');
+    if (type === 'number') return s.replace(/\D/g, '');
+    if (type === 'word') return s.replace(/[^a-z]/gi, '').toUpperCase();
+    if (type === 'dir') return s.replace(/[^udlr]/gi, '').toUpperCase();
+    return s.toLowerCase().replace(/\s+/g, '');
+  }
+  function matches(type, given, ans) {
+    const a = norm(type, given), b = norm(type, ans);
+    if (!a) return false;
+    if (a === b) return true;
+    if (type === 'text') {
+      const num = /^[-+]?(\d+\.?\d*|\.\d+)$/;
+      if (num.test(a) && num.test(b)) return Math.abs(parseFloat(a) - parseFloat(b)) < 1e-9;
+    }
+    return false;
+  }
+  const answerFor = (lock, t) => config.perTeam ? (lock.answers[t] || '') : (lock.answers[0] || '');
+  const VALID = {
+    number: s => /^\d{1,10}$/.test(s.replace(/\s/g, '')),
+    word: s => /^[A-Za-z]{1,12}$/.test(s.replace(/\s/g, '')),
+    dir: s => /^[UDLRudlr]{1,12}$/.test(s.replace(/[\s,]/g, '')),
+    text: s => s.trim().length > 0 && s.length <= 60
+  };
+  const BAD = {
+    number: 'use digits only (up to 10).', word: 'use letters only (up to 12).',
+    dir: 'use only U, D, L and R (up to 12).', text: 'keep it under 60 characters.'
+  };
+
+  /* ---------- setup ---------- */
+  function renderSetup() {
+    $('#cfg-title').value = config.title;
+    $('#cfg-mission').value = config.mission;
+    $('#cfg-minutes').value = config.minutes;
+    $('#cfg-lockout').value = String(config.lockout);
+    $('#cfg-hints').value = String(config.hints);
+    $('#cfg-hintcheck').checked = config.hintCheck !== false;
+    renderTiming();
+    $('#cfg-pin').value = config.pin;
+    $('#order-' + config.order).checked = true;
+    $('#cfg-sound').checked = !!config.sound;
+    $('#cfg-perteam').checked = !!config.perTeam;
+    $('#cfg-reveal').checked = !!config.reveal;
+    $('#theme-' + config.theme).checked = true;
+    renderSetSelect();
+    renderTeams(); renderLocks(); renderSetupButtons();
+    $('#setup-errors').innerHTML = '';
+  }
+  function renderTiming() {
+    for (const k in TIMING) { const el = $('#tm-' + k); if (el) el.value = config.timing[k]; }
+  }
+  function renderSetSelect() {
+    $('#set-select').innerHTML = sets.map(s => `<option value="${esc(s.id)}" ${s.id === currentId ? 'selected' : ''}>${esc(s.name || 'Untitled set')}${games[s.id] && games[s.id].started ? ' (game in progress)' : ''}</option>`).join('');
+    $('#set-name').value = current().name;
+  }
+  let statusTimer = null;
+  function setStatus(text) {
+    const el = $('#set-status');
+    el.textContent = text;
+    el.style.color = 'var(--ink)';
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
+      el.style.color = '';
+      el.textContent = 'Sets are saved in this browser. Export them to keep a backup.';
+    }, 6000);
+  }
+  function uniqueName(n) {
+    n = (n || 'Untitled set').trim() || 'Untitled set';
+    if (!sets.some(s => s.name === n)) return n;
+    let k = 2;
+    while (sets.some(s => s.name === `${n} (${k})`)) k++;
+    return `${n} (${k})`;
+  }
+  function switchSet(id) {
+    save();
+    currentId = id;
+    bindCurrent();
+    applyTheme(); renderSetup(); save();
+  }
+  function blankConfig() {
+    const c = cleanConfig(DEFAULTS);
+    c.title = 'New breakout'; c.mission = '';
+    c.locks = [{ label: 'Lock A', type: 'number', answers: c.teams.map(() => ''), note: '' }];
+    return c;
+  }
+
+  /* ---------- export / import ---------- */
+  const downloadsReady = (window.claude && typeof window.claude.use === 'function')
+    ? Promise.resolve(window.claude.use('downloads')).catch(() => null)
+    : Promise.resolve(null);
+  const slug = s => (String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'set').slice(0, 60);
+  function packSets(list) {
+    return JSON.stringify({
+      app: 'Breakout Board', format: 1, exported: new Date().toISOString(),
+      sets: list.map(s => { const c = clone(s.config); delete c.reveal; return { name: s.name, config: c }; })
+    }, null, 2);
+  }
+  async function offerFile(filename, text) {
+    const dl = await downloadsReady;
+    if (dl) {
+      try { await dl.save({ filename, data: text }); setStatus(`Saved ${filename}. Keep it somewhere safe, like Google Drive or a USB stick.`); return; }
+      catch (err) {
+        const code = err && err.code;
+        if (code === 'declined') { setStatus('Export cancelled.'); return; }
+        if (code === 'rate_limited') { setStatus('A save window is already open. Finish that one, then try again.'); return; }
+      }
+    }
+    if (!window.claude) {
+      try {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+        a.download = filename;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+        setStatus(`Saved ${filename}.`);
+        return;
+      } catch (e) {}
+    }
+    showCopyBox(filename, text);
+  }
+  function openIO(eyebrow, title, html) {
+    closeAll();
+    $('#io-eyebrow').textContent = eyebrow;
+    $('#io-title').textContent = title;
+    $('#io-body').innerHTML = html;
+    $('#io').hidden = false;
+  }
+  function closeIO() { $('#io').hidden = true; $('#io-body').innerHTML = ''; }
+  function showCopyBox(filename, text) {
+    openIO('Export', 'Copy your set', `
+      <p>The download didn’t go through here. Copy this text, paste it into a plain text file, and save it as <b>${esc(filename)}</b>. Import takes the file or the pasted text.</p>
+      <textarea class="io-text" id="io-copytext" readonly spellcheck="false"></textarea>
+      <div class="tp-row"><button type="button" class="btn primary" id="io-copy">Copy text</button><span class="help" id="io-copied"></span></div>`);
+    $('#io-copytext').value = text;
+  }
+  function showImport() {
+    openIO('Import', 'Import sets', `
+      <p>Choose a set file you exported earlier. Imported sets are added to your list, and nothing you already have is replaced.</p>
+      <label class="field"><span>Set file</span><input type="file" id="io-file" accept=".json,application/json,text/plain"></label>
+      <label class="field"><span>Or paste the text</span><textarea class="io-text" id="io-text" spellcheck="false" placeholder='{"app": "Breakout Board", ...}'></textarea></label>
+      <p class="err" id="io-err" hidden></p>
+      <div class="tp-row"><button type="button" class="btn primary" id="io-import">Import pasted text</button></div>`);
+  }
+  function ioError(text) { const e = $('#io-err'); if (e) { e.textContent = text; e.hidden = false; } }
+  function importText(text) {
+    let d;
+    try { d = JSON.parse(text); } catch (e) { ioError('That isn’t a set file. Choose a .json file that was exported from Breakout Board.'); return; }
+    let list = [];
+    if (d && Array.isArray(d.sets)) list = d.sets;
+    else if (d && d.config) list = [d];
+    else if (d && Array.isArray(d.locks)) list = [{ name: d.title, config: d }];
+    list = list.filter(s => s && s.config && Array.isArray(s.config.locks) && s.config.locks.length);
+    if (!list.length) { ioError('No sets were found in that file.'); return; }
+    const added = list.slice(0, 50).map(s => {
+      const cfg = cleanConfig(s.config);
+      const ns = { id: uid(), name: uniqueName(str(s.name, cfg.title, 80) || cfg.title), config: cfg };
+      sets.push(ns);
+      return ns;
+    });
+    closeIO();
+    switchSet(added[0].id);
+    setStatus(`Imported ${added.length} set${added.length > 1 ? 's' : ''}: ${added.map(s => s.name).join(', ')}.`);
+  }
+  $('#io-body').addEventListener('change', e => {
+    if (e.target.id !== 'io-file' || !e.target.files || !e.target.files[0]) return;
+    const f = e.target.files[0];
+    if (f.size > 2 * 1024 * 1024) { ioError('That file is too big to be a set file.'); return; }
+    const r = new FileReader();
+    r.onload = () => importText(String(r.result || ''));
+    r.onerror = () => ioError('That file couldn’t be read. Try choosing it again.');
+    r.readAsText(f);
+  });
+  $('#io-body').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'io-import') {
+      const t = $('#io-text').value.trim();
+      if (!t) { ioError('Paste the text of a set file first, or choose a file above.'); return; }
+      importText(t);
+    } else if (b.id === 'io-copy') {
+      const ta = $('#io-copytext');
+      const done = ok => { $('#io-copied').textContent = ok ? 'Copied.' : 'Select the text and copy it with Ctrl+C or Cmd+C.'; };
+      try {
+        navigator.clipboard.writeText(ta.value).then(() => done(true), () => { ta.focus(); ta.select(); done(false); });
+      } catch (err) { ta.focus(); ta.select(); done(false); }
+    }
+  });
+  $('#io-close').addEventListener('click', closeIO);
+
+  function renderTeams() {
+    $('#team-count').textContent = config.teams.length;
+    $('#team-minus').disabled = config.teams.length <= 1;
+    $('#team-plus').disabled = config.teams.length >= 12;
+    $('#team-list').innerHTML = config.teams.map((n, i) => `
+      <div class="team-field">
+        <span class="swatch" style="background:${COLORS[i % 12]}"></span>
+        <label class="sr" for="team-${i}">Team ${i + 1} name</label>
+        <input id="team-${i}" type="text" data-team-name="${i}" value="${esc(n)}" autocomplete="off">
+      </div>`).join('');
+  }
+  function renderLocks() {
+    const t = config.reveal ? 'text' : 'password';
+    $('#lock-list').innerHTML = config.locks.map((L, i) => {
+      const letter = letterOf(i);
+      const fields = config.perTeam
+        ? config.teams.map((tn, ti) => `<label class="ans-field"><span>${esc(tn || 'Team ' + (ti + 1))}</span><input type="${t}" id="ans-${i}-${ti}" data-ans="${i}" data-t="${ti}" value="${esc(L.answers[ti] || '')}" autocomplete="off" spellcheck="false" placeholder="${TYPES[L.type].ph}"></label>`).join('')
+        : `<label class="ans-field"><span>Answer</span><input type="${t}" id="ans-${i}-0" data-ans="${i}" data-t="0" value="${esc(L.answers[0] || '')}" autocomplete="off" spellcheck="false" placeholder="${TYPES[L.type].ph}"></label>`;
+      return `<li class="lock-row">
+        <div class="lock-head">
+          <span class="lock-letter">${letter}</span>
+          <input type="text" id="lock-${i}-label" data-label="${i}" value="${esc(L.label)}" aria-label="Name of lock ${letter}" autocomplete="off">
+          <select id="lock-${i}-type" data-type="${i}" aria-label="Type of lock ${letter}">
+            ${Object.entries(TYPES).map(([k, v]) => `<option value="${k}" ${k === L.type ? 'selected' : ''}>${v.name}</option>`).join('')}
+          </select>
+          <div class="row-btns">
+            <button type="button" data-move="${i}" data-dir="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move lock ${letter} up">↑</button>
+            <button type="button" data-move="${i}" data-dir="1" ${i === config.locks.length - 1 ? 'disabled' : ''} aria-label="Move lock ${letter} down">↓</button>
+            <button type="button" data-remove="${i}" ${config.locks.length <= 1 ? 'disabled' : ''}>Remove</button>
+          </div>
+        </div>
+        <div class="ans-grid ${config.perTeam ? 'multi' : ''}">${fields}</div>
+        ${L.type === 'dir' || L.type === 'text' ? `<p class="help">${TYPES[L.type].help}</p>` : ''}
+        <details class="note-box" ${L.note ? 'open' : ''}><summary>Message for students on the code screen</summary><input type="text" id="lock-${i}-note" data-note="${i}" value="${esc(L.note || '')}" maxlength="200" autocomplete="off" aria-label="Message for lock ${letter}" placeholder="e.g. Show your teacher your work before you enter this code"></details>
+      </li>`;
+    }).join('');
+  }
+  function compatible() {
+    return game && game.teams.length === config.teams.length && game.lockCount === config.locks.length;
+  }
+  function renderSetupButtons() {
+    const ok = compatible();
+    $('#btn-resume').hidden = !ok;
+    $('#btn-new').textContent = ok ? 'Start a new game' : 'Open the board';
+    $('#btn-new').classList.toggle('primary', !ok);
+  }
+  function validate() {
+    const errs = [];
+    if (!config.locks.length) errs.push('Add at least one lock.');
+    config.teams.forEach((n, i) => { if (!String(n).trim()) errs.push(`Team ${i + 1} needs a name.`); });
+    config.locks.forEach((L, i) => {
+      const name = L.label.trim() || 'Lock ' + letterOf(i);
+      const idxs = config.perTeam ? config.teams.map((_, ti) => ti) : [0];
+      idxs.forEach(ti => {
+        const raw = L.answers[ti] || '';
+        const who = config.perTeam ? ` (${config.teams[ti]})` : '';
+        if (!raw.trim()) errs.push(`${name}${who} has no answer.`);
+        else if (!VALID[L.type](raw)) errs.push(`${name}${who}: ${BAD[L.type]}`);
+      });
+    });
+    return errs;
+  }
+  function resizeAnswers() {
+    config.locks.forEach(L => {
+      while (L.answers.length < config.teams.length) L.answers.push(config.perTeam ? '' : '');
+    });
+  }
+
+  const setup = $('#setup');
+  setup.addEventListener('input', e => {
+    const el = e.target;
+    if (el.id === 'cfg-title') config.title = el.value;
+    else if (el.id === 'cfg-mission') config.mission = el.value;
+    else if (el.id === 'cfg-minutes') config.minutes = Math.max(0, Math.min(180, parseInt(el.value, 10) || 0));
+    else if (el.id === 'cfg-pin') config.pin = el.value;
+    else if (el.dataset.teamName != null) config.teams[+el.dataset.teamName] = el.value;
+    else if (el.dataset.label != null) config.locks[+el.dataset.label].label = el.value;
+    else if (el.dataset.ans != null) config.locks[+el.dataset.ans].answers[+el.dataset.t] = el.value;
+    else if (el.dataset.note != null) config.locks[+el.dataset.note].note = el.value;
+    else if (el.dataset.timing) {
+      const v = parseFloat(el.value);
+      if (Number.isFinite(v)) config.timing[el.dataset.timing] = cleanTiming(Object.assign({}, config.timing, { [el.dataset.timing]: v }))[el.dataset.timing];
+    }
+    else if (el.id === 'set-name') {
+      current().name = el.value;
+      const opt = $('#set-select').selectedOptions[0];
+      if (opt) opt.textContent = el.value || 'Untitled set';
+    }
+    save();
+  });
+  setup.addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'set-select') { switchSet(el.value); return; }
+    if (el.id === 'set-name' && !el.value.trim()) { current().name = uniqueName('Untitled set'); renderSetSelect(); }
+    if (el.id === 'cfg-lockout') config.lockout = +el.value;
+    else if (el.id === 'cfg-hints') config.hints = +el.value;
+    else if (el.id === 'cfg-hintcheck') config.hintCheck = el.checked;
+    else if (el.name === 'order') config.order = el.value;
+    else if (el.name === 'theme') { config.theme = el.value; applyTheme(); }
+    else if (el.id === 'cfg-sound') config.sound = el.checked;
+    else if (el.id === 'cfg-perteam') {
+      config.perTeam = el.checked;
+      resizeAnswers();
+      if (config.perTeam) config.locks.forEach(L => { for (let i = 1; i < config.teams.length; i++) if (!L.answers[i]) L.answers[i] = L.answers[0] || ''; });
+      renderLocks();
+    }
+    else if (el.id === 'cfg-reveal') { config.reveal = el.checked; renderLocks(); }
+    else if (el.dataset.type != null) { config.locks[+el.dataset.type].type = el.value; renderLocks(); }
+    else if (el.dataset.teamName != null && config.perTeam) renderLocks();
+    save();
+  });
+  setup.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.id === 'team-plus' && config.teams.length < 12) {
+      config.teams.push(NAMES[config.teams.length] || 'Team ' + (config.teams.length + 1));
+      resizeAnswers(); renderTeams(); renderLocks(); renderSetupButtons();
+    } else if (b.id === 'team-minus' && config.teams.length > 1) {
+      config.teams.pop(); renderTeams(); renderLocks(); renderSetupButtons();
+    } else if (b.id === 'add-lock') {
+      const i = config.locks.length;
+      config.locks.push({ label: 'Lock ' + letterOf(i), type: 'number', answers: config.teams.map(() => ''), note: '' });
+      renderLocks(); renderSetupButtons();
+      const inp = $('#ans-' + i + '-0'); if (inp) inp.focus();
+    } else if (b.dataset.remove != null) {
+      config.locks.splice(+b.dataset.remove, 1); renderLocks(); renderSetupButtons();
+    } else if (b.dataset.move != null) {
+      const i = +b.dataset.move, j = i + (+b.dataset.dir);
+      if (j < 0 || j >= config.locks.length) return;
+      [config.locks[i], config.locks[j]] = [config.locks[j], config.locks[i]];
+      renderLocks();
+    } else if (b.id === 'set-new' || b.id === 'set-dup') {
+      const dup = b.id === 'set-dup';
+      const ns = { id: uid(), name: uniqueName(dup ? current().name + ' (copy)' : 'New set'), config: dup ? cleanConfig(config) : blankConfig() };
+      sets.push(ns);
+      switchSet(ns.id);
+      setStatus(dup ? `Made a copy called “${ns.name}”.` : 'Started a new set. Give it a name, then add your locks.');
+      const n = $('#set-name'); n.focus(); n.select();
+      return;
+    } else if (b.id === 'set-del') {
+      armed(b, 'Click again to delete this set', () => {
+        const gone = current().name;
+        delete games[currentId];
+        sets = sets.filter(s => s.id !== currentId);
+        if (!sets.length) sets.push({ id: uid(), name: 'New set', config: blankConfig() });
+        currentId = sets[0].id;
+        bindCurrent(); applyTheme(); renderSetup(); save();
+        setStatus(`Deleted “${gone}”.`);
+      });
+      return;
+    } else if (b.id === 'set-export') {
+      offerFile(`${slug(current().name)}.breakout.json`, packSets([current()]));
+      return;
+    } else if (b.id === 'set-export-all') {
+      offerFile(`breakout-sets-${new Date().toISOString().slice(0, 10)}.json`, packSets(sets));
+      return;
+    } else if (b.id === 'set-import') {
+      showImport();
+      return;
+    } else if (b.id === 'tm-reset') {
+      config.timing = Object.assign({}, TIMING); renderTiming();
+    } else if (b.id === 'reset-all') {
+      armed(b, 'Click again to erase everything', resetAll);
+      return;
+    } else if (b.id === 'btn-resume') {
+      const errs = validate(); if (showErrors(errs)) return;
+      showBoard();
+    } else if (b.id === 'btn-new') {
+      const errs = validate(); if (showErrors(errs)) return;
+      if (compatible() && game.started) { armed(b, 'Click again to erase progress', newGame); return; }
+      newGame();
+    }
+    save();
+  });
+  function showErrors(errs) {
+    $('#setup-errors').innerHTML = errs.length ? `<p><b>Fix these before you start:</b></p><ul>${errs.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+    return errs.length > 0;
+  }
+
+  /* ---------- game state ---------- */
+  function newGame() {
+    game = {
+      teams: config.teams.map(() => ({ opened: [], finishedMs: null, lockUntil: 0, wrong: 0, hints: 0 })),
+      lockCount: config.locks.length,
+      accum: 0, runStart: null, bonus: 0, started: false, ended: false, endReason: ''
+    };
+    save(); showBoard();
+  }
+  const elapsed = () => game ? game.accum + (game.runStart ? Date.now() - game.runStart : 0) : 0;
+  const timed = () => config.minutes > 0;
+  const remaining = () => config.minutes * 60000 + (game ? game.bonus : 0) - elapsed();
+  const running = () => game && !!game.runStart;
+  function fmt(ms) {
+    const s = Math.max(0, Math.floor(ms / 1000));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const pad = n => String(n).padStart(2, '0');
+    return h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+  }
+  function pause() { if (game && game.runStart) { game.accum += Date.now() - game.runStart; game.runStart = null; save(); } }
+  function resume() { if (game && !game.runStart && !game.ended) { game.started = true; game.runStart = Date.now(); save(); } }
+  const isDone = t => game.teams[t].opened.length >= config.locks.length;
+  function nextLock(t) {
+    for (let i = 0; i < config.locks.length; i++) if (!game.teams[t].opened.includes(i)) return i;
+    return -1;
+  }
+  function places() {
+    return game.teams.map((tm, i) => ({ i, ms: tm.finishedMs })).filter(x => x.ms != null).sort((a, b) => a.ms - b.ms);
+  }
+  function placeOf(t) { const p = places().findIndex(x => x.i === t); return p < 0 ? null : p + 1; }
+  function openLock(t, li) {
+    const tm = game.teams[t];
+    if (tm.opened.includes(li)) return;
+    tm.opened.push(li);
+    if (isDone(t) && tm.finishedMs == null) tm.finishedMs = elapsed();
+    if (game.teams.every((_, i) => isDone(i))) endGame('done');
+    save();
+  }
+  function endGame(reason) { pause(); game.ended = true; game.endReason = reason; save(); renderBoardChrome(); renderCards(); }
+
+  /* ---------- board ---------- */
+  function showBoard() {
+    $('#setup').hidden = true; $('#board').hidden = false;
+    $('#board-title').textContent = config.title || 'Breakout';
+    $('#board-mission').textContent = config.mission;
+    $('#board-mission').hidden = !config.mission.trim();
+    $('#board-how').textContent = `${config.order === 'seq' ? 'Open the locks in order.' : 'Open the locks in any order.'} Click your team or press its number, then type your code.`;
+    renderBoardChrome(); renderCards(); tick(); fitBoard();
+  }
+  function showSetup() {
+    pause(); closeAll();
+    $('#board').hidden = true; $('#setup').hidden = false;
+    renderSetup(); window.scrollTo(0, 0);
+  }
+  function renderBoardChrome() {
+    const btn = $('#btn-start');
+    if (!game.started) { btn.hidden = false; btn.textContent = 'Start'; }
+    else if (!running() && !game.ended) { btn.hidden = false; btn.textContent = 'Resume'; }
+    else btn.hidden = true;
+    renderBanner();
+  }
+  function renderBanner() {
+    const b = $('#banner');
+    const pl = places();
+    let head = '';
+    if (game.ended && game.endReason === 'time') head = 'Time’s up';
+    else if (game.ended && game.endReason === 'done') head = 'Every team escaped';
+    else if (game.started && !running()) head = 'Paused';
+    if (!head && !pl.length) { if (!b.hidden) { b.hidden = true; scheduleFit(); } return; }
+    b.hidden = false;
+    b.innerHTML = `${head ? `<strong>${head}</strong>` : '<strong>Escaped</strong>'}
+      ${pl.length ? `<ol class="standings">${pl.map((x, k) => `<li>${ordinal(k + 1)} <span style="color:${COLORS[x.i % 12]}">■</span> ${esc(config.teams[x.i])} <b>${fmt(x.ms)}</b></li>`).join('')}</ol>` : ''}`;
+    scheduleFit();
+  }
+  function lockSvg(open) {
+    const shackle = open ? 'M7 12V7.5a5 5 0 0 1 9.7-1.7' : 'M7 12V8a5 5 0 0 1 10 0v4';
+    return `<svg viewBox="0 0 24 28" aria-hidden="true"><path d="${shackle}" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="3" y="12" width="18" height="14" rx="3" fill="currentColor"/><circle cx="12" cy="18" r="2" fill="var(--panel)"/><rect x="11" y="18" width="2" height="4" rx="1" fill="var(--panel)"/></svg>`;
+  }
+  function shortLabel(L, i) {
+    const s = String(L.label || '').trim();
+    const m = s.match(/^lock\s+([A-Za-z0-9]{1,3})\b/i);
+    if (m) return m[1].toUpperCase();
+    if (/^final/i.test(s)) return 'F';
+    if (/^bonus/i.test(s)) return 'B+';
+    return letterOf(i);
+  }
+  function stageParts(L, i) {
+    const s = String(L.label || '').trim() || 'Lock ' + letterOf(i);
+    const c = s.indexOf(':');
+    if (c > 0 && c <= 20) return { big: s.slice(0, c).trim(), small: s.slice(c + 1).trim() };
+    return { big: s, small: '' };
+  }
+  let lastLockState = '';
+  function renderCards() {
+    const now = Date.now();
+    lastLockState = game.teams.map(t => t.lockUntil > now ? 1 : 0).join('');
+    $('#cards').innerHTML = config.teams.map((name, t) => {
+      const tm = game.teams[t];
+      const done = isDone(t);
+      const nxt = config.order === 'seq' ? nextLock(t) : -1;
+      const n = config.locks.length, k = tm.opened.length;
+      const waitLeft = done ? 0 : tm.lockUntil - now;
+      let big, small;
+      if (done) { const p = placeOf(t); big = 'Escaped!'; small = fmt(tm.finishedMs) + (p ? ' · ' + ordinal(p) + ' place' : ''); }
+      else if (nxt >= 0) { const sp = stageParts(config.locks[nxt], nxt); big = sp.big; small = sp.small; }
+      else { big = `${k} of ${n}`; small = 'locks open'; }
+      let sub = esc(small), subCls = '';
+      if (waitLeft > 0) { sub = `Wrong code · wait <span data-wait="${t}">${Math.ceil(waitLeft / 1000)}</span>s`; subCls = 'bad'; }
+      else if (!done && game.ended) { sub = 'Time’s up'; subCls = 'ended'; }
+      const steps = config.locks.map((L, li) => {
+        const open = tm.opened.includes(li);
+        const c = open ? 'done' : (li === nxt ? 'now' : '');
+        return `<span class="step ${c}" title="${esc(L.label)}${open ? ' (open)' : ''}">${n <= 10 ? esc(shortLabel(L, li)) : ''}</span>`;
+      }).join('');
+      const left = config.hints - tm.hints;
+      const hints = config.hints > 0 && !done ? `<span class="card-hints">${left} hint${left === 1 ? '' : 's'} left</span>` : '';
+      const cls = [done ? 'escaped' : '', !game.started ? 'waiting' : '', waitLeft > 0 ? 'locked' : ''].join(' ');
+      return `<button type="button" class="card ${cls}" data-team="${t}" style="--team:${COLORS[t % 12]}" aria-label="${esc(name)}: ${esc(big)}. ${k} of ${n} locks open. Enter a code.">
+        <span class="card-top"><span class="card-name">${t < 9 ? `<span class="card-num">${t + 1}</span>` : ''}${esc(name)}</span>${hints}</span>
+        <span class="card-stage ${big.length > 14 ? 'long' : ''}">${esc(big)}</span>
+        <span class="card-sub ${subCls}">${sub}</span>
+        <span class="steps">${steps}</span>
+      </button>`;
+    }).join('');
+    scheduleFit();
+  }
+  $('#cards').addEventListener('click', e => {
+    const c = e.target.closest('.card'); if (c) openEntry(+c.dataset.team);
+  });
+  $('#btn-start').addEventListener('click', () => { resume(); renderBoardChrome(); renderCards(); });
+  $('#btn-teacher').addEventListener('click', () => requirePin(openTeacher));
+  /* ---------- board size ---------- */
+  const ZKEY = 'breakout-board-zoom';
+  let zoomPref = 'fit';
+  try { const z = localStorage.getItem(ZKEY); if (z && z !== 'fit' && parseFloat(z) > 0) zoomPref = parseFloat(z); } catch (e) {}
+  const setZoom = z => { $('#board').style.zoom = z; };
+  function pageFits() {
+    const d = document.documentElement;
+    const bottom = $('.wrap').getBoundingClientRect().bottom + window.scrollY;
+    return bottom <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
+  }
+  function fitBoard() {
+    const board = $('#board');
+    if (board.hidden) return;
+    let z;
+    if (zoomPref === 'fit') {
+      let lo = 0.3, hi = 1.5;
+      setZoom(hi);
+      if (pageFits()) z = hi;
+      else {
+        for (let i = 0; i < 10; i++) { const mid = (lo + hi) / 2; setZoom(mid); if (pageFits()) lo = mid; else hi = mid; }
+        z = lo;
+      }
+      window.scrollTo(0, 0);
+    } else z = zoomPref;
+    setZoom(z);
+    const fitBtn = $('#zoom-fit');
+    fitBtn.setAttribute('aria-pressed', String(zoomPref === 'fit'));
+    fitBtn.textContent = zoomPref === 'fit' ? 'Fit' : Math.round(z * 100) + '%';
+    fitBtn.title = zoomPref === 'fit' ? `Fitting everything on the screen (${Math.round(z * 100)}%)` : 'Go back to fitting everything on the screen';
+  }
+  let fitQueued = false;
+  function scheduleFit() {
+    if (fitQueued || zoomPref !== 'fit') return;
+    fitQueued = true;
+    requestAnimationFrame(() => { fitQueued = false; fitBoard(); });
+  }
+  function setZoomPref(v) {
+    zoomPref = v;
+    try { localStorage.setItem(ZKEY, String(v)); } catch (e) {}
+    fitBoard();
+  }
+  function stepZoom(d) {
+    const cur = parseFloat($('#board').style.zoom) || 1;
+    setZoomPref(Math.min(2, Math.max(0.3, Math.round((cur + d) * 10) / 10)));
+  }
+  $('#zoom-out').addEventListener('click', () => stepZoom(-0.1));
+  $('#zoom-in').addEventListener('click', () => stepZoom(0.1));
+  $('#zoom-fit').addEventListener('click', () => setZoomPref('fit'));
+  window.addEventListener('resize', scheduleFit);
+  document.addEventListener('fullscreenchange', () => setTimeout(fitBoard, 150));
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleFit);
+
+  $('#btn-full').addEventListener('click', () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else document.documentElement.requestFullscreen().catch(() => {});
+    } catch (e) {}
+  });
+
+  /* ---------- code entry ---------- */
+  let entry = null;
+  let entryTimer = null;
+  function openEntry(t) {
+    closeAll();
+    entry = { team: t, lock: null, value: '', mode: 'input' };
+    const sheet = $('#entry-sheet');
+    sheet.style.setProperty('--team', COLORS[t % 12]);
+    $('#entry-eyebrow').textContent = 'Enter a code';
+    $('#entry-title').textContent = config.teams[t];
+    $('#entry').hidden = false;
+    renderEntry();
+  }
+  function closeEntry() {
+    clearTimeout(entryTimer);
+    entry = null;
+    $('#entry-body').innerHTML = '';
+    $('#entry').hidden = true;
+  }
+  function msg(kind, title, sub, icon) {
+    return `<div class="msg ${kind}">${icon ? `<span class="pop">${icon}</span>` : ''}<strong>${title}</strong>${sub ? `<p>${sub}</p>` : ''}</div>`;
+  }
+  function setEntryTimer(fn, ms) { clearTimeout(entryTimer); entryTimer = ms > 0 ? setTimeout(fn, ms) : null; }
+  function autoClose(ms) { setEntryTimer(closeEntry, ms); }
+  function armIdle() { if (entry && entry.mode === 'input') autoClose(T('idle')); }
+  function renderEntry() {
+    clearTimeout(entryTimer);
+    const body = $('#entry-body');
+    const t = entry.team, tm = game.teams[t];
+    const now = Date.now();
+    if (isDone(t)) {
+      body.innerHTML = msg('ok', 'You’re out!', `Finished in ${fmt(tm.finishedMs)}${placeOf(t) ? `, ${ordinal(placeOf(t))} place` : ''}.`, lockSvg(true));
+      autoClose(T('escaped'));
+      return;
+    }
+    if (!game.started) { body.innerHTML = msg('', 'Not started yet', 'Wait for your teacher to start the clock.'); autoClose(T('notice')); return; }
+    if (game.ended) { body.innerHTML = msg('', 'Time’s up', 'Codes can’t be entered now.'); autoClose(T('notice')); return; }
+    if (!running()) { body.innerHTML = msg('', 'Paused', 'The game is paused. Wait for your teacher.'); autoClose(T('notice')); return; }
+    if (tm.lockUntil > now) {
+      body.innerHTML = msg('bad', 'Hold on', `You can try again in <span class="count" id="entry-wait">${Math.ceil((tm.lockUntil - now) / 1000)}</span> seconds.`) + checkOffer(t, null);
+      autoClose(canCheck(t) ? T('hint') : T('notice'));
+      return;
+    }
+    if (entry.lock == null) entry.lock = nextLock(t);
+    const li = entry.lock, L = config.locks[li];
+    const ans = norm(L.type, answerFor(L, t));
+    let picker = '';
+    if (config.order === 'any') {
+      picker = `<div class="field"><span class="field-label">Which lock?</span><div class="picker">${config.locks.map((k, i) => {
+        const open = tm.opened.includes(i);
+        return `<button type="button" class="pick" data-pick="${i}" aria-pressed="${i === li}" ${open ? 'disabled' : ''}>${lockSvg(open)}${esc(k.label || 'Lock ' + letterOf(i))}${open ? ' ✓' : ''}</button>`;
+      }).join('')}</div></div>`;
+    }
+    const kind = { number: `${ans.length}-digit code`, word: `${ans.length}-letter word`, dir: `${ans.length} moves`, text: 'Type your answer' }[L.type];
+    let input = '';
+    if (L.type === 'text') {
+      input = `<input type="password" class="text-answer" id="code-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Answer" maxlength="60">`;
+    } else {
+      const slots = Array.from({ length: ans.length }, (_, k) => `<span class="slot ${k < entry.value.length ? 'filled' : ''} ${k === entry.value.length ? 'current' : ''}"></span>`).join('');
+      if (L.type === 'dir') {
+        input = `<div class="slots-wrap"><div class="slots" id="slots">${slots}</div></div>
+          <div class="dpad" aria-label="Arrow buttons">
+            <button type="button" class="u" data-arrow="U" aria-label="Up">↑</button>
+            <button type="button" class="l" data-arrow="L" aria-label="Left">←</button>
+            <button type="button" class="d" data-arrow="D" aria-label="Down">↓</button>
+            <button type="button" class="r" data-arrow="R" aria-label="Right">→</button>
+          </div>
+          <p class="note">Use the keyboard arrow keys so nobody can see your moves.</p>`;
+      } else {
+        input = `<div class="slots-wrap"><div class="slots" id="slots">${slots}</div>
+          <input class="ghost" id="code-input" type="text" maxlength="${ans.length}" inputmode="${L.type === 'number' ? 'numeric' : 'text'}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="${kind}"></div>`;
+      }
+    }
+    body.innerHTML = `${picker}
+      <div class="lock-title"><h3>${esc(L.label || 'Lock ' + letterOf(li))}</h3><p>${TYPES[L.type].name} · ${kind}</p></div>
+      ${L.note && L.note.trim() ? `<p class="lock-note">${esc(L.note)}</p>` : ''}
+      ${lastTryHtml(t, li)}
+      ${input}
+      <div class="entry-actions">
+        <button type="button" class="btn" id="code-clear">Clear</button>
+        <button type="button" class="btn primary big" id="code-submit">Try it</button>
+      </div>`;
+    const inp = $('#code-input');
+    if (inp) {
+      inp.value = entry.value;
+      setTimeout(() => inp.focus(), 30);
+    } else setTimeout(() => $('#entry-sheet').focus(), 30);
+    armIdle();
+  }
+  const CHECKABLE = { number: 1, word: 1, dir: 1 };
+  const hintsLeft = t => Math.max(0, config.hints - game.teams[t].hints);
+  function canCheck(t) {
+    const tm = game.teams[t], lt = tm.lastTry;
+    if (config.hintCheck === false || !lt || lt.checked || hintsLeft(t) <= 0) return false;
+    const L = config.locks[lt.lock];
+    return !!(L && CHECKABLE[L.type] && !tm.opened.includes(lt.lock));
+  }
+  function marksHtml(t, li, value) {
+    const L = config.locks[li];
+    const ans = norm(L.type, answerFor(L, t)), v = norm(L.type, value);
+    let right = 0;
+    const cells = [...ans].map((c, k) => {
+      const ok = v[k] === c; if (ok) right++;
+      return `<span class="mark ${ok ? 'ok' : 'no'}" aria-label="${ordinal(k + 1)} ${ok ? 'right' : 'wrong'}">${ok ? '\u2713' : '\u2717'}</span>`;
+    }).join('');
+    return `<div class="marks">${cells}</div><p class="note">${right} of ${ans.length} right. Compare with the code on your work sheet.</p>`;
+  }
+  function checkOffer(t, doneLabel) {
+    if (!canCheck(t)) return doneLabel ? '' : '';
+    const n = hintsLeft(t);
+    return `<div class="entry-actions">
+        <button type="button" class="btn primary" data-hintcheck>Use a hint: which ones were right?</button>
+        ${doneLabel ? `<button type="button" class="btn" data-done>${doneLabel}</button>` : ''}
+      </div>
+      <p class="note">${n} hint${n === 1 ? '' : 's'} left. Using one shows a \u2713 or \u2717 for each spot in your last code.</p>`;
+  }
+  function lastTryHtml(t, li) {
+    const lt = game.teams[t].lastTry;
+    if (!lt || lt.lock !== li || !config.locks[li] || !CHECKABLE[config.locks[li].type]) return '';
+    if (lt.checked) return `<div class="last-try"><span class="eyebrow">Your last try</span>${marksHtml(t, li, lt.value)}</div>`;
+    if (canCheck(t)) { const n = hintsLeft(t); return `<p class="note"><button type="button" class="btn link" data-hintcheck>Use a hint to check your last try</button> (${n} left)</p>`; }
+    return '';
+  }
+  function useHintCheck() {
+    if (!entry) return;
+    const t = entry.team, tm = game.teams[t];
+    if (!canCheck(t)) { renderEntry(); return; }
+    clearTimeout(entryTimer);
+    tm.hints++; tm.lastTry.checked = true;
+    save(); renderCards();
+    entry.mode = 'result';
+    const lt = tm.lastTry, L = config.locks[lt.lock];
+    $('#entry-body').innerHTML = `<div class="lock-title"><h3>${esc(L.label || 'Lock ' + letterOf(lt.lock))}</h3><p>Your last try</p></div>
+      ${marksHtml(t, lt.lock, lt.value)}
+      <div class="entry-actions"><button type="button" class="btn primary" data-done>Done</button></div>`;
+    autoClose(T('hint'));
+  }
+  function doneResult() {
+    clearTimeout(entryTimer);
+    if (!entry) return;
+    const tm = game.teams[entry.team];
+    if (tm.lockUntil > Date.now() || !running()) { closeEntry(); return; }
+    entry.mode = 'input'; entry.value = '';
+    if (tm.lastTry && !tm.opened.includes(tm.lastTry.lock)) entry.lock = tm.lastTry.lock;
+    renderEntry();
+  }
+  function updateSlots() {
+    const slots = document.querySelectorAll('#slots .slot');
+    slots.forEach((s, k) => { s.classList.toggle('filled', k < entry.value.length); s.classList.toggle('current', k === entry.value.length); });
+  }
+  $('#entry-body').addEventListener('input', e => {
+    if (e.target.id !== 'code-input' || !entry) return;
+    armIdle();
+    const L = config.locks[entry.lock];
+    if (L.type === 'text') { entry.value = e.target.value; return; }
+    const clean = L.type === 'number' ? e.target.value.replace(/\D/g, '') : e.target.value.replace(/[^a-z]/gi, '');
+    if (clean !== e.target.value) e.target.value = clean;
+    entry.value = clean;
+    updateSlots();
+  });
+  $('#entry-body').addEventListener('keydown', e => {
+    armIdle();
+    if (e.target.id === 'code-input' && e.key === 'Enter') { e.preventDefault(); submit(); }
+  });
+  $('#entry-body').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || !entry) return;
+    armIdle();
+    if (b.dataset.pick != null) { entry.lock = +b.dataset.pick; entry.value = ''; renderEntry(); }
+    else if (b.dataset.arrow) addMove(b.dataset.arrow);
+    else if (b.id === 'code-clear') { entry.value = ''; const inp = $('#code-input'); if (inp) { inp.value = ''; inp.focus(); } updateSlots(); }
+    else if (b.id === 'code-submit') submit();
+    else if (b.dataset.hintcheck != null) useHintCheck();
+    else if (b.dataset.done != null) doneResult();
+  });
+  function addMove(d) {
+    const L = config.locks[entry.lock];
+    const len = norm('dir', answerFor(L, entry.team)).length;
+    if (entry.value.length < len) { entry.value += d; updateSlots(); }
+    armIdle();
+  }
+  function submit() {
+    if (!entry || entry.mode !== 'input' || entry.lock == null) return;
+    const t = entry.team, li = entry.lock, L = config.locks[li], tm = game.teams[t];
+    if (!running() || game.ended || tm.lockUntil > Date.now()) { renderEntry(); return; }
+    if (!entry.value) { const inp = $('#code-input'); if (inp) inp.focus(); return; }
+    entry.mode = 'result';
+    setEntryTimer(null, 0);
+    const name = esc(L.label || 'Lock ' + letterOf(li));
+    if (matches(L.type, entry.value, answerFor(L, t))) {
+      openLock(t, li);
+      chime(true);
+      const done = isDone(t);
+      $('#entry-body').innerHTML = done
+        ? msg('ok', 'You escaped!', `All ${config.locks.length} locks open in ${fmt(tm.finishedMs)}.`, lockSvg(true))
+        : msg('ok', `${name} is open`, `${tm.opened.length} of ${config.locks.length} done.`, lockSvg(true));
+      renderCards(); renderBanner(); renderBoardChrome();
+      autoClose(done ? T('escaped') : T('correct'));
+    } else {
+      tm.wrong++;
+      tm.lastTry = { lock: li, value: entry.value, checked: false };
+      chime(false);
+      const wait = config.lockout > 0;
+      if (wait) tm.lockUntil = Date.now() + config.lockout * 1000;
+      save();
+      const offer = checkOffer(t, wait ? 'Close' : 'Try again');
+      $('#entry-body').innerHTML = msg('bad', 'That didn’t open it', wait ? `Check your work. You can try again in ${config.lockout} seconds.` : 'Check your work and try again.', lockSvg(false)) + (offer || `<div class="entry-actions"><button type="button" class="btn" data-done>${wait ? 'Close' : 'Try again'}</button></div>`);
+      const sheet = $('#entry-sheet'); sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
+      renderCards();
+      setEntryTimer(() => {
+        if (!entry) return;
+        if (wait) closeEntry();
+        else { entry.mode = 'input'; entry.value = ''; renderEntry(); }
+      }, offer ? T('hint') : T('wrong'));
+    }
+  }
+  $('#entry-close').addEventListener('click', closeEntry);
+
+  /* ---------- sound ---------- */
+  let actx = null;
+  document.addEventListener('pointerdown', () => {
+    if (!config.sound) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  });
+  function chime(good) {
+    if (!config.sound || !actx) return;
+    try {
+      const notes = good ? [523.25, 659.25, 783.99] : [196, 155.56];
+      const step = good ? 0.11 : 0.18;
+      const t0 = actx.currentTime;
+      notes.forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = good ? 'triangle' : 'square';
+        o.frequency.value = f;
+        const s = t0 + i * step;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(good ? 0.22 : 0.08, s + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + step + 0.18);
+        o.connect(g).connect(actx.destination);
+        o.start(s); o.stop(s + step + 0.25);
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- teacher ---------- */
+  function openTeacher() { closeAll(); $('#teacher').hidden = false; renderTeacher(); }
+  function closeTeacher() { $('#teacher').hidden = true; $('#tp-body').innerHTML = ''; }
+  function renderTeacher() {
+    const run = running();
+    const timeBtns = timed() ? `<button type="button" class="btn" data-tp="time" data-ms="60000">+1 min</button><button type="button" class="btn" data-tp="time" data-ms="300000">+5 min</button><button type="button" class="btn" data-tp="time" data-ms="-60000">−1 min</button>` : '';
+    const rows = config.teams.map((n, t) => {
+      const tm = game.teams[t];
+      const left = Math.max(0, config.hints - tm.hints);
+      const locked = tm.lockUntil > Date.now();
+      return `<tr>
+        <td><span class="tp-team"><span class="swatch" style="background:${COLORS[t % 12]};height:20px"></span>${esc(n)}</span></td>
+        <td>${tm.opened.length} / ${config.locks.length}</td>
+        <td>${tm.wrong}</td>
+        <td>${config.hints ? `${left} left` : '—'}</td>
+        <td><div class="tp-actions">
+          ${config.hints ? `<button type="button" class="btn" data-tp="hint" data-t="${t}" ${left ? '' : 'disabled'}>Give hint</button>` : ''}
+          <button type="button" class="btn" data-tp="open" data-t="${t}" ${isDone(t) ? 'disabled' : ''}>Open next lock</button>
+          <button type="button" class="btn" data-tp="undo" data-t="${t}" ${tm.opened.length ? '' : 'disabled'}>Undo last</button>
+          <button type="button" class="btn" data-tp="unwait" data-t="${t}" ${locked ? '' : 'disabled'}>End wait</button>
+        </div></td></tr>`;
+    }).join('');
+    $('#tp-body').innerHTML = `
+      <div class="tp-row">
+        ${!game.started ? `<button type="button" class="btn primary" data-tp="run">Start</button>` : (run ? `<button type="button" class="btn primary" data-tp="pause">Pause</button>` : `<button type="button" class="btn primary" data-tp="run" ${game.ended ? 'disabled' : ''}>Resume</button>`)}
+        ${timeBtns}
+        <span class="eyebrow" style="margin-left:auto">${timed() ? fmt(remaining()) + ' left' : fmt(elapsed()) + ' elapsed'}</span>
+      </div>
+      <div class="tp-table-wrap"><table class="tp-table">
+        <thead><tr><th>Team</th><th>Open</th><th>Wrong tries</th><th>Hints</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <div class="tp-row">
+        <button type="button" class="btn danger" data-tp="reset">Reset all progress</button>
+        <button type="button" class="btn" data-tp="setup">Edit setup</button>
+        <span class="help">Opening the panel doesn’t pause the clock.</span>
+      </div>`;
+  }
+  $('#tp-body').addEventListener('click', e => {
+    const b = e.target.closest('button[data-tp]'); if (!b) return;
+    const a = b.dataset.tp, t = b.dataset.t != null ? +b.dataset.t : null;
+    const tm = t != null ? game.teams[t] : null;
+    if (a === 'run') resume();
+    else if (a === 'pause') pause();
+    else if (a === 'time') {
+      game.bonus += +b.dataset.ms;
+      if (game.ended && game.endReason === 'time' && remaining() > 0) { game.ended = false; game.endReason = ''; }
+    }
+    else if (a === 'hint' && tm.hints < config.hints) tm.hints++;
+    else if (a === 'open') { const n = nextLock(t); if (n >= 0) openLock(t, n); }
+    else if (a === 'undo') {
+      tm.opened.pop(); tm.finishedMs = null;
+      if (game.ended && game.endReason === 'done') { game.ended = false; game.endReason = ''; }
+    }
+    else if (a === 'unwait') tm.lockUntil = 0;
+    else if (a === 'reset') { armed(b, 'Click again to reset', () => { closeTeacher(); newGame(); }); return; }
+    else if (a === 'setup') { closeTeacher(); showSetup(); return; }
+    save(); renderTeacher(); renderBoardChrome(); renderCards();
+  });
+  $('#tp-close').addEventListener('click', closeTeacher);
+
+  /* ---------- PIN ---------- */
+  let pinCallback = null;
+  function requirePin(cb) {
+    if (!config.pin) { cb(); return; }
+    closeAll();
+    pinCallback = cb;
+    $('#pin-input').value = ''; $('#pin-err').hidden = true;
+    $('#pin').hidden = false;
+    setTimeout(() => $('#pin-input').focus(), 30);
+  }
+  $('#pin-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if ($('#pin-input').value === config.pin) { $('#pin').hidden = true; const cb = pinCallback; pinCallback = null; cb && cb(); }
+    else { $('#pin-err').hidden = false; $('#pin-input').select(); }
+  });
+  $('#pin-cancel').addEventListener('click', () => { $('#pin').hidden = true; pinCallback = null; });
+
+  /* ---------- shared ---------- */
+  function closeAll() { closeEntry(); closeTeacher(); closeIO(); $('#pin').hidden = true; }
+  function armed(btn, label, fn) {
+    if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.old; fn(); return; }
+    btn.dataset.armed = '1';
+    btn.dataset.old = btn.textContent;
+    btn.textContent = label;
+    setTimeout(() => { if (btn.isConnected && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.old; } }, 3500);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (!$('#pin').hidden) { $('#pin').hidden = true; pinCallback = null; }
+      else if (!$('#io').hidden) closeIO();
+      else if (!$('#teacher').hidden) closeTeacher();
+      else if (entry) closeEntry();
+      return;
+    }
+    if (entry && entry.mode === 'input' && entry.lock != null && config.locks[entry.lock].type === 'dir') {
+      const map = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' };
+      if (map[e.key]) { e.preventDefault(); addMove(map[e.key]); return; }
+      if (e.key === 'Backspace') { e.preventDefault(); entry.value = entry.value.slice(0, -1); updateSlots(); return; }
+      if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); submit(); return; }
+    }
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
+    if (!typing && !$('#board').hidden && $('#entry').hidden && $('#teacher').hidden && $('#pin').hidden && /^[1-9]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const t = +e.key - 1;
+      if (t < config.teams.length) { e.preventDefault(); openEntry(t); }
+    }
+  });
+
+  function tick() {
+    if (!game || $('#board').hidden) return;
+    const c = $('#clock');
+    if (timed()) {
+      const r = remaining();
+      c.textContent = fmt(r);
+      $('#clock-label').textContent = game.started ? (running() ? 'left' : (game.ended ? 'time' : 'paused')) : 'on the clock';
+      c.classList.toggle('crit', game.started && r <= 60000);
+      c.classList.toggle('warn', game.started && r > 60000 && r <= 300000);
+      if (game.started && !game.ended && r <= 0) { endGame('time'); if (entry) renderEntry(); }
+    } else {
+      c.textContent = fmt(elapsed());
+      $('#clock-label').textContent = game.started ? (running() ? 'elapsed' : (game.ended ? 'finished' : 'paused')) : 'no time limit';
+      c.classList.remove('warn', 'crit');
+    }
+    const now = Date.now();
+    const state = game.teams.map(t => t.lockUntil > now ? 1 : 0).join('');
+    if (state !== lastLockState) renderCards();
+    document.querySelectorAll('[data-wait]').forEach(el => {
+      const tm = game.teams[+el.dataset.wait]; el.textContent = Math.max(0, Math.ceil((tm.lockUntil - now) / 1000));
+    });
+    const w = $('#entry-wait');
+    if (w && entry) {
+      const left = game.teams[entry.team].lockUntil - now;
+      if (left <= 0) { entry.mode = 'input'; renderEntry(); } else w.textContent = Math.ceil(left / 1000);
+    }
+  }
+  setInterval(tick, 250);
+
+  load();
+  renderThemes();
+  applyTheme();
+  if (game && compatible() && game.started) { renderSetup(); showBoard(); }
+  else { renderSetup(); }
+})();
+</script>
+</body>
+</html>
