@@ -88,6 +88,14 @@ header p { color: var(--muted); max-width: 52ch; font-size: 1.1rem; }
 .mini-steps i.done { background: var(--ok); border-color: var(--ok); color: var(--panel); }
 .mini-steps i.now { border: 2px solid var(--accent); background: var(--accent-soft); color: var(--ink); line-height: 16px; }
 
+.mini-mm .mini-name { display: flex; justify-content: space-between; align-items: baseline; }
+.mini-clock { font-family: var(--mono); font-size: 1.2rem; font-weight: 600; color: var(--ink); }
+.mini-probs { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.mp { display: grid; justify-items: end; font-size: 1.15rem; font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.mp span:nth-child(2) { border-bottom: 2px solid currentColor; padding-left: 4px; }
+.mp .ans { color: #b3261e; }
+@media (prefers-color-scheme: dark) { .mp .ans { color: #ff8a7a; } }
+
 .notes { display: flex; flex-direction: column; gap: 14px; }
 .notes h2 { font-size: 1.25rem; font-weight: 750; }
 .notes dl { margin: 0; display: grid; grid-template-columns: minmax(0, 13em) minmax(0, 1fr); gap: 12px 24px; }
@@ -126,6 +134,27 @@ footer { color: var(--muted); font-size: .92rem; border-top: 1px solid var(--lin
             <li>Save question sets and share them with other teachers</li>
           </ul>
           <a class="open" href="breakout/">Open Breakout Board</a>
+        </div>
+      </li>
+      <li class="tool">
+        <div class="mini mini-mm" aria-hidden="true">
+          <span class="mini-name">Math Minute<span class="mini-clock">0:42</span></span>
+          <span class="mini-probs">
+            <span class="mp"><span>7</span><span>&times; 8</span><span class="ans">56</span></span>
+            <span class="mp"><span>9</span><span>&times; 6</span><span class="ans">54</span></span>
+            <span class="mp"><span>12</span><span>&times; 4</span><span class="ans">48</span></span>
+          </span>
+        </div>
+        <div class="tool-body">
+          <h2>Math Minutes</h2>
+          <p>Timed fact practice for the whole class. Project a sheet of problems with a countdown, then show the answers so students can check their work.</p>
+          <ul>
+            <li>Set the time and the number of problems</li>
+            <li>Addition, subtraction, multiplication, division, or a mix</li>
+            <li>Math facts, one fact family, or bigger random numbers</li>
+            <li>Print the worksheet and an answer key to match</li>
+          </ul>
+          <a class="open" href="math-minutes/">Open Math Minutes</a>
         </div>
       </li>
     </ul>

@@ -6,6 +6,7 @@ Free browser tools for running math class from the projector. The site is plain 
 
 - `index.html` is the home page that lists the tools.
 - `breakout/index.html` is the Breakout Board.
+- `math-minutes/index.html` is Math Minutes, timed fact practice with an answer key.
 
 ## Adding a new tool
 

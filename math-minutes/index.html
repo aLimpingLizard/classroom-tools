@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Math Minutes</title>
+<meta name="description" content="Timed math fact practice for the projector. Choose the time, number of problems, and operations, then show the answers to check.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='13' r='9' fill='none' stroke='%23c2410c' stroke-width='2.6'/%3E%3Cpath d='M12 8v5l3 2M9 2h6' fill='none' stroke='%23c2410c' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: a one-row control bar over a problem grid that resizes itself to fill whatever screen it is projected on. */
+:root {
+  --bg: #f3f6fa;
+  --panel: #ffffff;
+  --ink: #132036;
+  --muted: #56637c;
+  --line: #d3dae6;
+  --grid: rgba(48, 92, 160, .08);
+  --accent: #9a5f00;
+  --accent-soft: #f7ead2;
+  --on-accent: #ffffff;
+  --answer: #b3261e;
+  --ok: #1b8049;
+  --bad: #bf3328;
+  --bad-soft: #fbe2df;
+  --focus: #2563eb;
+  --scrim: rgba(12, 20, 34, .55);
+  --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1a1b; --panel: #152628; --ink: #e5eeec; --muted: #93a9a5; --line: #29403f;
+    --grid: rgba(200, 255, 240, .045); --accent: #e8a63a; --accent-soft: #3b2f18; --on-accent: #1a1205;
+    --answer: #ff8a7a; --ok: #46c985; --bad: #ff7468; --bad-soft: #3e1e1b; --focus: #8ab6ff; --scrim: rgba(0, 0, 0, .7);
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font: 16px/1.45 var(--display);
+}
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.app {
+  height: 100%; display: flex; flex-direction: column; gap: 14px;
+  padding-block: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- control bar ---------- */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.title { display: flex; flex-direction: column; gap: 2px; min-width: 0; margin-right: auto; }
+.home-link { color: var(--muted); font-size: .85rem; font-weight: 600; text-decoration: none; }
+.home-link:hover { color: var(--ink); text-decoration: underline; }
+.title h1 { margin: 0; font-size: clamp(1.5rem, 2.6vw, 2.1rem); font-weight: 800; font-stretch: 112%; line-height: 1.05; }
+.summary { color: var(--muted); font-size: .95rem; }
+.clock { font-family: var(--mono); font-weight: 600; font-variant-numeric: tabular-nums; font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; letter-spacing: -.02em; min-width: 4.2ch; text-align: right; }
+.clock.warn { color: var(--accent); }
+.clock.done { color: var(--bad); font-family: var(--display); font-weight: 800; font-stretch: 112%; font-size: clamp(1.8rem, 3.6vw, 2.6rem); letter-spacing: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: .55em 1em; border-radius: 8px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--ink); font-weight: 650; cursor: pointer; white-space: nowrap;
+}
+.btn:hover { border-color: var(--muted); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); min-width: 6.5em; }
+.btn.quiet { background: transparent; }
+.btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
+.btn[data-armed] { background: var(--bad); border-color: var(--bad); color: var(--panel); }
+.keys { color: var(--muted); font-size: .8rem; }
+.keys kbd { font-family: var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+
+/* ---------- problems ---------- */
+.area { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
+.grid {
+  display: grid; gap: .55em 1.1em; justify-content: center; width: 100%;
+  font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15;
+}
+.prob { position: relative; justify-self: center; padding-left: 1.05em; }
+.idx { position: absolute; left: 0; top: .5em; font-size: .4em; font-weight: 600; color: var(--muted); font-family: var(--mono); }
+.prob.v { display: grid; grid-template-columns: .85em calc(var(--w, 2) * 1ch + .1em); }
+.prob.v .a, .prob.v .b { grid-column: 2; text-align: right; }
+.prob.v .op { grid-column: 1; grid-row: 2; text-align: left; }
+.prob.v .rule { grid-column: 1 / -1; border-top: .09em solid currentColor; margin-top: .06em; }
+.prob.v .ans { grid-column: 1 / -1; text-align: right; }
+.prob.h { display: flex; align-items: baseline; gap: .3em; white-space: nowrap; }
+.prob.h .ans { display: inline-block; min-width: calc(var(--aw, 2) * 1ch + .5em); border-bottom: .07em solid var(--muted); text-align: center; }
+.ans { color: transparent; }
+.show .ans { color: var(--answer); }
+.empty { color: var(--muted); text-align: center; padding: 40px 0; }
+
+/* ---------- settings ---------- */
+.overlay {
+  position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; place-items: center;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+.sheet { width: min(640px, 100%); max-height: 100%; overflow: auto; background: var(--panel); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.3); }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.sheet-head h2 { margin: 0; font-size: 1.5rem; font-weight: 800; font-stretch: 112%; }
+.group { display: flex; flex-direction: column; gap: 8px; }
+.label { font-weight: 700; }
+.help { color: var(--muted); font-size: .88rem; margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: .4em .85em; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); cursor: pointer; font-weight: 600; }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.chip .sym { font-weight: 800; margin-right: 4px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.row label { display: inline-flex; align-items: center; gap: 6px; }
+input[type="number"], select { width: 5.5em; padding: .4em .5em; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+select { width: auto; }
+.check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.divider { border: 0; border-top: 1px solid var(--line); margin: 0; }
+.sheet-foot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sheet-foot .spacer { flex: 1; }
+
+.print-head { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .clock.done { animation: pulse .5s ease 2; }
+  @keyframes pulse { 50% { transform: scale(1.08); } }
+}
+
+/* ---------- printing ---------- */
+@page { margin: .5in; }
+@media print {
+  * { color: #000 !important; background: transparent !important; box-shadow: none !important; }
+  html, body { height: auto; }
+  body { background-image: none !important; }
+  .bar, .overlay { display: none !important; }
+  .app { height: auto; padding: 0; gap: 0; display: block; }
+  .print-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; margin-bottom: 22px; font-size: 12pt; }
+  .print-head b { font-size: 16pt; }
+  .print-head span { white-space: nowrap; }
+  .grid { font-size: var(--print-size, 16pt) !important; grid-template-columns: repeat(auto-fill, minmax(var(--print-min, 5em), 1fr)) !important; gap: .9em 1em !important; }
+  .prob { break-inside: avoid; }
+  .idx { color: #555 !important; }
+  .ans { color: transparent !important; }
+  .key .ans { color: #000 !important; }
+  .prob.h .ans { border-bottom-color: #000 !important; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar">
+    <div class="title">
+      <a class="home-link" href="../">&larr; All classroom tools</a>
+      <h1>Math Minutes</h1>
+      <span class="summary" id="summary"></span>
+    </div>
+    <div class="clock" id="clock" role="timer" aria-live="off">1:00</div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="btn-start">Start</button>
+      <button type="button" class="btn" id="btn-reset">Reset</button>
+      <button type="button" class="btn" id="btn-answers" aria-pressed="false">Show answers</button>
+      <button type="button" class="btn" id="btn-new">New problems</button>
+      <button type="button" class="btn" id="btn-settings">Settings</button>
+      <button type="button" class="btn quiet" id="btn-full">Full screen</button>
+    </div>
+  </header>
+
+  <div class="print-head" aria-hidden="true">
+    <b id="print-title">Math Minute</b>
+    <span id="print-summary"></span>
+    <span>Name ______________________</span>
+    <span>Date ____________</span>
+    <span id="print-score"></span>
+  </div>
+
+  <main class="area" id="area">
+    <div class="grid" id="grid" aria-label="Problems"></div>
+  </main>
+</div>
+
+<div class="overlay" id="settings" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="sheet-head">
+      <h2 id="settings-title">Settings</h2>
+      <button type="button" class="btn primary" id="settings-done">Done</button>
+    </div>
+
+    <div class="group">
+      <span class="label">Time</span>
+      <div class="chips" id="time-chips"></div>
+      <div class="row">
+        <label>Minutes <input type="number" id="set-min" min="0" max="60" step="1"></label>
+        <label>Seconds <input type="number" id="set-sec" min="0" max="59" step="5"></label>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Number of problems</span>
+      <div class="chips" id="count-chips"></div>
+      <div class="row"><label>Problems <input type="number" id="set-count" min="1" max="150" step="1"></label></div>
+    </div>
+
+    <div class="group">
+      <span class="label">Operations</span>
+      <div class="chips" id="op-chips"></div>
+      <p class="help">Pick more than one to mix them.</p>
+    </div>
+
+    <div class="group">
+      <span class="label">Numbers</span>
+      <div class="chips" id="mode-chips"></div>
+      <div class="group" id="facts-opts">
+        <div class="row">
+          <label>From <input type="number" id="set-lo" min="0" max="100"></label>
+          <label>to <input type="number" id="set-hi" min="0" max="100"></label>
+          <label>Practice one number <select id="set-focus"></select></label>
+        </div>
+        <p class="help">These are the numbers in each fact. Subtraction answers are never negative, and division always comes out even.</p>
+      </div>
+      <div class="group" id="digits-opts">
+        <div class="row">
+          <label>Top number <select id="set-d1"></select></label>
+          <label>Bottom number <select id="set-d2"></select></label>
+        </div>
+        <p class="help">Every problem gets new random numbers. In subtraction the top number is always the larger one. In division the top number is the one being divided, and it always divides evenly.</p>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="label">Layout</span>
+      <div class="chips" id="layout-chips"></div>
+    </div>
+
+    <div class="group">
+      <label class="check"><input type="checkbox" id="set-sound"> Play a sound when time is up</label>
+      <label class="check"><input type="checkbox" id="set-autoshow"> Show the answers when time is up</label>
+    </div>
+
+    <hr class="divider">
+    <div class="sheet-foot">
+      <button type="button" class="btn" id="print-sheet">Print worksheet</button>
+      <button type="button" class="btn" id="print-key">Print answer key</button>
+      <span class="spacer"></span>
+      <span class="keys"><kbd>Space</kbd> start or pause &middot; <kbd>A</kbd> answers &middot; <kbd>R</kbd> reset</span>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const KEY = 'math-minutes-v1';
+  const OPS = {
+    add: { sym: '+', name: 'Addition' },
+    sub: { sym: '−', name: 'Subtraction' },
+    mul: { sym: '×', name: 'Multiplication' },
+    div: { sym: '÷', name: 'Division' }
+  };
+  const DEFAULTS = { seconds: 60, count: 30, ops: ['mul'], mode: 'facts', lo: 0, hi: 12, focus: null, d1: 2, d2: 1, layout: 'v', sound: true, autoShow: false };
+  const TIME_PRESETS = [[30, '30 sec'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+  const COUNT_PRESETS = [20, 30, 40, 50, 60, 100];
+
+  let S = Object.assign({}, DEFAULTS);
+  let problems = [];
+  let showAnswers = false;
+  const timer = { remaining: 60000, endAt: 0, running: false, done: false };
+
+  /* ---------- storage ---------- */
+  const clampInt = (v, lo, hi, fb) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : fb; };
+  function cleanSettings(o) {
+    o = o && typeof o === 'object' ? o : {};
+    const out = {
+      seconds: clampInt(o.seconds, 5, 3600, DEFAULTS.seconds),
+      count: clampInt(o.count, 1, 150, DEFAULTS.count),
+      ops: Array.isArray(o.ops) ? o.ops.filter(k => OPS[k]) : DEFAULTS.ops.slice(),
+      mode: o.mode === 'digits' ? 'digits' : 'facts',
+      d1: clampInt(o.d1, 1, 4, DEFAULTS.d1),
+      d2: clampInt(o.d2, 1, 4, DEFAULTS.d2),
+      lo: clampInt(o.lo, 0, 100, DEFAULTS.lo),
+      hi: clampInt(o.hi, 0, 100, DEFAULTS.hi),
+      focus: o.focus == null || o.focus === '' ? null : clampInt(o.focus, 0, 100, null),
+      layout: o.layout === 'h' ? 'h' : 'v',
+      sound: o.sound !== false,
+      autoShow: !!o.autoShow
+    };
+    if (!out.ops.length) out.ops = ['mul'];
+    if (out.lo > out.hi) [out.lo, out.hi] = [out.hi, out.lo];
+    if (out.focus != null && (out.focus < out.lo || out.focus > out.hi)) out.focus = null;
+    return out;
+  }
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (d) {
+        S = cleanSettings(d.settings);
+        if (Array.isArray(d.problems)) problems = d.problems.filter(p => p && OPS[p.op] && [p.a, p.b, p.ans].every(Number.isFinite));
+      }
+    } catch (e) {}
+    if (!problems.length) problems = generate();
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ settings: S, problems })); } catch (e) {} }
+
+  /* ---------- problems ---------- */
+  function factsFor(op) {
+    const out = [], f = S.focus;
+    for (let x = S.lo; x <= S.hi; x++) {
+      for (let y = S.lo; y <= S.hi; y++) {
+        if (op === 'add') { if (f == null || x === f || y === f) out.push({ op, a: x, b: y, ans: x + y }); }
+        else if (op === 'sub') { if (f == null || y === f) out.push({ op, a: x + y, b: y, ans: x }); }
+        else if (op === 'mul') { if (f == null || x === f || y === f) out.push({ op, a: x, b: y, ans: x * y }); }
+        else if (op === 'div') { if (y !== 0 && (f == null || y === f)) out.push({ op, a: x * y, b: y, ans: x }); }
+      }
+    }
+    return out;
+  }
+  function shuffle(arr) {
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    return arr;
+  }
+  const same = (p, q) => p && q && p.op === q.op && p.a === q.a && p.b === q.b;
+  const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+  const lowOf = (d, min) => Math.max(min, d === 1 ? 0 : 10 ** (d - 1));
+  const highOf = d => 10 ** d - 1;
+  function bigProblem(op) {
+    const d1 = S.d1, d2 = S.d2;
+    if (op === 'add') { const a = rand(lowOf(d1, 1), highOf(d1)), b = rand(lowOf(d2, 1), highOf(d2)); return { op, a, b, ans: a + b }; }
+    if (op === 'sub') {
+      let a = rand(lowOf(d1, 1), highOf(d1)), b = rand(lowOf(d2, 1), highOf(d2));
+      if (b > a) [a, b] = [b, a];
+      return { op, a, b, ans: a - b };
+    }
+    if (op === 'mul') { const a = rand(lowOf(d1, 2), highOf(d1)), b = rand(lowOf(d2, 2), highOf(d2)); return { op, a, b, ans: a * b }; }
+    // division: the top number has d1 digits, the divisor has d2 digits, and it always divides evenly
+    const b = rand(lowOf(d2, 2), highOf(d2));
+    let qlo = Math.ceil(lowOf(d1, 1) / b), qhi = Math.floor(highOf(d1) / b);
+    if (qlo < 1) qlo = 1;
+    if (qhi < qlo) { qlo = 1; qhi = 9; }
+    const q = rand(qlo, qhi);
+    return { op, a: b * q, b, ans: q };
+  }
+  function generate() {
+    if (S.mode === 'digits') {
+      const order = [];
+      for (let i = 0; i < S.count; i++) order.push(S.ops[i % S.ops.length]);
+      shuffle(order);
+      const out = [];
+      order.forEach(op => { let p = bigProblem(op); if (same(p, out[out.length - 1])) p = bigProblem(op); out.push(p); });
+      return out;
+    }
+    // Spread the operations evenly, then draw facts from each without repeats until a pool runs out.
+    const pools = {};
+    S.ops.forEach(op => { pools[op] = { all: factsFor(op), left: [] }; });
+    const usable = S.ops.filter(op => pools[op].all.length);
+    if (!usable.length) return [];
+    const order = [];
+    for (let i = 0; i < S.count; i++) order.push(usable[i % usable.length]);
+    shuffle(order);
+    const out = [];
+    order.forEach(op => {
+      const pool = pools[op];
+      if (!pool.left.length) pool.left = shuffle(pool.all.slice());
+      let p = pool.left.pop();
+      if (same(p, out[out.length - 1]) && pool.left.length) { const q = pool.left.pop(); pool.left.unshift(p); p = q; }
+      out.push(p);
+    });
+    return out;
+  }
+  const digits = n => String(n).length;
+
+  /* ---------- rendering ---------- */
+  function summaryText() {
+    const ops = S.ops.map(k => OPS[k].sym).join(' ');
+    let nums = S.mode === 'digits' ? `${S.d1}-digit and ${S.d2}-digit numbers` : (S.focus != null ? `${S.focus}s` : `${S.lo} to ${S.hi}`);
+    return `${problems.length} problems · ${ops} · ${nums} · ${fmtTime(S.seconds * 1000)}`;
+  }
+  function render() {
+    const grid = $('#grid');
+    grid.classList.toggle('show', showAnswers);
+    $('#summary').textContent = summaryText();
+    $('#print-summary').textContent = summaryText();
+    $('#print-score').textContent = `Score ______ / ${problems.length}`;
+    if (!problems.length) {
+      grid.innerHTML = '<p class="empty">No facts fit these settings. Open Settings and widen the numbers.</p>';
+      grid.style.gridTemplateColumns = '1fr';
+      return;
+    }
+    const w = Math.max(...problems.map(p => Math.max(digits(p.a), digits(p.b), digits(p.ans))));
+    const aw = Math.max(...problems.map(p => digits(p.ans)));
+    grid.style.setProperty('--w', w);
+    grid.style.setProperty('--aw', aw);
+    grid.style.setProperty('--print-min', S.layout === 'v' ? `calc(${w}ch + 2.8em)` : `calc(${2 * w + aw}ch + 5.2em)`);
+    grid.style.setProperty('--print-size', problems.length > 60 ? '13pt' : '16pt');
+    grid.innerHTML = problems.map((p, i) => {
+      const sym = OPS[p.op].sym;
+      const label = `${i + 1}. ${p.a} ${OPS[p.op].name === 'Subtraction' ? 'minus' : sym} ${p.b}`;
+      if (S.layout === 'v') {
+        return `<div class="prob v" role="group" aria-label="${label}"><span class="idx">${i + 1}</span><span class="a">${p.a}</span><span class="op">${sym}</span><span class="b">${p.b}</span><span class="rule"></span><span class="ans">${p.ans}</span></div>`;
+      }
+      return `<div class="prob h" role="group" aria-label="${label}"><span class="idx">${i + 1}</span><span>${p.a} ${sym} ${p.b} =</span><span class="ans">${p.ans}</span></div>`;
+    }).join('');
+    fit();
+  }
+
+  // Pick the column count and text size that make every problem as large as possible on this screen.
+  function fit() {
+    const grid = $('#grid'), area = $('#area');
+    const items = grid.querySelectorAll('.prob');
+    if (!items.length) return;
+    const base = 20;
+    grid.style.fontSize = base + 'px';
+    grid.style.gridTemplateColumns = `repeat(${items.length}, max-content)`;
+    let iw = 0, ih = 0;
+    items.forEach(el => { iw = Math.max(iw, el.offsetWidth); ih = Math.max(ih, el.offsetHeight); });
+    const cs = getComputedStyle(grid);
+    const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
+    const W = area.clientWidth;
+    const H = window.innerHeight - area.getBoundingClientRect().top - 16;
+    const n = items.length;
+    let best = { scale: 0, cols: 1 };
+    for (let c = 1; c <= n; c++) {
+      const r = Math.ceil(n / c);
+      const scale = Math.min(W / (c * iw + (c - 1) * cg), H / (r * ih + (r - 1) * rg));
+      if (scale > best.scale + 1e-6) best = { scale, cols: c };
+    }
+    const size = Math.max(9, Math.min(110, base * best.scale * 0.97));
+    grid.style.fontSize = size + 'px';
+    grid.style.gridTemplateColumns = `repeat(${best.cols}, max-content)`;
+  }
+  let fitQueued = false;
+  window.addEventListener('resize', () => {
+    if (fitQueued) return; fitQueued = true;
+    requestAnimationFrame(() => { fitQueued = false; fit(); });
+  });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+
+  /* ---------- timer ---------- */
+  function fmtTime(ms) {
+    const s = Math.max(0, Math.ceil(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+  const left = () => timer.running ? timer.endAt - Date.now() : timer.remaining;
+  function renderClock() {
+    const c = $('#clock'), b = $('#btn-start');
+    if (timer.done) {
+      c.textContent = 'Time’s up'; c.className = 'clock done';
+      b.textContent = 'Start';
+      return;
+    }
+    const ms = left();
+    c.textContent = fmtTime(ms);
+    c.className = 'clock' + (timer.running && ms <= 10000 ? ' warn' : '');
+    b.textContent = timer.running ? 'Pause' : (timer.remaining < S.seconds * 1000 ? 'Resume' : 'Start');
+  }
+  function startPause() {
+    unlockAudio();
+    if (timer.done) resetTimer();
+    if (timer.running) { timer.remaining = timer.endAt - Date.now(); timer.running = false; }
+    else { timer.endAt = Date.now() + timer.remaining; timer.running = true; }
+    renderClock();
+  }
+  function resetTimer() {
+    timer.running = false; timer.done = false; timer.remaining = S.seconds * 1000;
+    renderClock();
+  }
+  function finish() {
+    timer.running = false; timer.done = true; timer.remaining = 0;
+    renderClock();
+    chime();
+    if (S.autoShow) setAnswers(true);
+  }
+  setInterval(() => {
+    if (!timer.running) return;
+    if (timer.endAt - Date.now() <= 0) finish(); else renderClock();
+  }, 200);
+
+  /* ---------- sound ---------- */
+  let actx = null;
+  function unlockAudio() {
+    if (!S.sound) return;
+    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) {}
+  }
+  function chime() {
+    if (!S.sound || !actx) return;
+    try {
+      const t0 = actx.currentTime;
+      [880, 660, 880].forEach((f, i) => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle'; o.frequency.value = f;
+        const s = t0 + i * 0.22;
+        g.gain.setValueAtTime(0.0001, s);
+        g.gain.exponentialRampToValueAtTime(0.25, s + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, s + 0.3);
+        o.connect(g).connect(actx.destination); o.start(s); o.stop(s + 0.35);
+      });
+    } catch (e) {}
+  }
+
+  /* ---------- answers and new problems ---------- */
+  function setAnswers(on) {
+    showAnswers = on;
+    const b = $('#btn-answers');
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = on ? 'Hide answers' : 'Show answers';
+    $('#grid').classList.toggle('show', on);
+  }
+  function newProblems() {
+    problems = generate(); save();
+    setAnswers(false); resetTimer(); render();
+  }
+  function armed(btn, label, fn) {
+    if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.old; fn(); return; }
+    btn.dataset.armed = '1'; btn.dataset.old = btn.textContent; btn.textContent = label;
+    setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.old; } }, 3500);
+  }
+
+  $('#btn-start').addEventListener('click', startPause);
+  $('#btn-reset').addEventListener('click', resetTimer);
+  $('#btn-answers').addEventListener('click', () => setAnswers(!showAnswers));
+  $('#btn-new').addEventListener('click', e => armed(e.currentTarget, 'Click again to replace them', newProblems));
+  $('#btn-full').addEventListener('click', () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+      else document.documentElement.requestFullscreen().catch(() => {});
+    } catch (e) {}
+  });
+  document.addEventListener('fullscreenchange', () => setTimeout(fit, 120));
+
+  /* ---------- settings ---------- */
+  function renderSettings(keepTime) {
+    const pressed = b => String(!!b);
+    $('#mode-chips').innerHTML = [['facts', 'Math facts'], ['digits', 'Bigger numbers']].map(([k, l]) => `<button type="button" class="chip" data-mode="${k}" aria-pressed="${pressed(S.mode === k)}">${l}</button>`).join('');
+    $('#facts-opts').hidden = S.mode !== 'facts';
+    $('#digits-opts').hidden = S.mode !== 'digits';
+    const dOpts = v => [1, 2, 3, 4].map(d => `<option value="${d}" ${v === d ? 'selected' : ''}>${d} digit${d > 1 ? 's' : ''}</option>`).join('');
+    $('#set-d1').innerHTML = dOpts(S.d1);
+    $('#set-d2').innerHTML = dOpts(S.d2);
+    $('#time-chips').innerHTML = TIME_PRESETS.map(([s, l]) => `<button type="button" class="chip" data-time="${s}" aria-pressed="${pressed(S.seconds === s)}">${l}</button>`).join('');
+    $('#count-chips').innerHTML = COUNT_PRESETS.map(n => `<button type="button" class="chip" data-count="${n}" aria-pressed="${pressed(S.count === n)}">${n}</button>`).join('');
+    $('#op-chips').innerHTML = Object.entries(OPS).map(([k, o]) => `<button type="button" class="chip" data-op="${k}" aria-pressed="${pressed(S.ops.includes(k))}"><span class="sym">${o.sym}</span>${o.name}</button>`).join('');
+    $('#layout-chips').innerHTML = [['v', 'Stacked'], ['h', 'In a row']].map(([k, l]) => `<button type="button" class="chip" data-layout="${k}" aria-pressed="${pressed(S.layout === k)}">${l}</button>`).join('');
+    if (!keepTime) {
+      $('#set-min').value = Math.floor(S.seconds / 60);
+      $('#set-sec').value = S.seconds % 60;
+    }
+    $('#set-count').value = S.count;
+    $('#set-lo').value = S.lo;
+    $('#set-hi').value = S.hi;
+    const opts = ['<option value="">All numbers</option>'];
+    for (let i = S.lo; i <= S.hi; i++) opts.push(`<option value="${i}" ${S.focus === i ? 'selected' : ''}>${i}s</option>`);
+    $('#set-focus').innerHTML = opts.join('');
+    $('#set-sound').checked = S.sound;
+    $('#set-autoshow').checked = S.autoShow;
+  }
+  function changed(kind, keepTime) {
+    S = cleanSettings(S);
+    if (kind === 'problems') { problems = generate(); setAnswers(false); }
+    if (kind === 'time' || kind === 'problems') resetTimer();
+    save(); renderSettings(keepTime); render(); renderClock();
+  }
+  function openSettings() { $('#settings').hidden = false; renderSettings(); setTimeout(() => $('#settings-done').focus(), 30); }
+  function closeSettings() { $('#settings').hidden = true; fit(); $('#btn-settings').focus(); }
+  $('#btn-settings').addEventListener('click', openSettings);
+  $('#settings-done').addEventListener('click', closeSettings);
+
+  $('#settings').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.time) { S.seconds = +b.dataset.time; changed('time'); }
+    else if (b.dataset.count) { S.count = +b.dataset.count; changed('problems'); }
+    else if (b.dataset.op) {
+      const k = b.dataset.op;
+      if (S.ops.includes(k)) { if (S.ops.length > 1) S.ops = S.ops.filter(x => x !== k); }
+      else S.ops = S.ops.concat(k).sort((x, y) => Object.keys(OPS).indexOf(x) - Object.keys(OPS).indexOf(y));
+      changed('problems');
+    }
+    else if (b.dataset.layout) { S.layout = b.dataset.layout; changed('layout'); }
+    else if (b.dataset.mode) { S.mode = b.dataset.mode; changed('problems'); }
+    else if (b.id === 'print-sheet') printIt(false);
+    else if (b.id === 'print-key') printIt(true);
+  });
+  $('#settings').addEventListener('change', e => {
+    const el = e.target;
+    if (el.id === 'set-min' || el.id === 'set-sec') {
+      const m = clampInt($('#set-min').value, 0, 60, 0), s = clampInt($('#set-sec').value, 0, 59, 0);
+      S.seconds = Math.max(5, m * 60 + s); changed('time', true);
+    }
+    else if (el.id === 'set-count') { S.count = clampInt(el.value, 1, 150, S.count); changed('problems'); }
+    else if (el.id === 'set-lo') { S.lo = clampInt(el.value, 0, 100, S.lo); changed('problems'); }
+    else if (el.id === 'set-hi') { S.hi = clampInt(el.value, 0, 100, S.hi); changed('problems'); }
+    else if (el.id === 'set-focus') { S.focus = el.value === '' ? null : +el.value; changed('problems'); }
+    else if (el.id === 'set-d1') { S.d1 = +el.value; changed('problems'); }
+    else if (el.id === 'set-d2') { S.d2 = +el.value; changed('problems'); }
+    else if (el.id === 'set-sound') { S.sound = el.checked; save(); }
+    else if (el.id === 'set-autoshow') { S.autoShow = el.checked; save(); }
+  });
+
+  /* ---------- printing ---------- */
+  function printIt(key) {
+    const grid = $('#grid');
+    grid.classList.toggle('key', key);
+    $('#print-title').textContent = key ? 'Math Minute · Answer key' : 'Math Minute';
+    closeSettings();
+    setTimeout(() => window.print(), 50);
+  }
+  window.addEventListener('afterprint', () => { $('#grid').classList.remove('key'); fit(); });
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !$('#settings').hidden) { closeSettings(); return; }
+    if (!$('#settings').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === ' ') { e.preventDefault(); startPause(); }
+    else if (e.key === 'a' || e.key === 'A') setAnswers(!showAnswers);
+    else if (e.key === 'r' || e.key === 'R') resetTimer();
+  });
+
+  load();
+  timer.remaining = S.seconds * 1000;
+  save(); render(); renderClock();
+})();
+</script>
+</body>
+</html>
