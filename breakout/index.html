@@ -393,6 +393,8 @@ textarea { resize: vertical; min-height: 64px; }
 .note-box summary { cursor: pointer; color: var(--muted); font-size: .88rem; width: fit-content; }
 .note-box input { margin-top: 6px; background: var(--panel); }
 .note-field input { font-family: var(--display); }
+.tcode-field { max-width: 340px; }
+.lock-row .tcode-field input { background: var(--panel); }
 .approve { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 2px dashed var(--accent); border-radius: 12px; }
 .approve-title { text-align: center; font-weight: 800; font-size: 1.2rem; }
 .lock-note { text-align: center; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); font-weight: 600; }
@@ -1168,7 +1170,7 @@ body.framed .wrap {
         <div class="ans-grid ${config.perTeam ? 'multi' : ''}">${fields}</div>
         ${L.type === 'dir' || L.type === 'text' ? `<p class="help">${TYPES[L.type].help}</p>` : ''}
         <details class="note-box" ${L.note ? 'open' : ''}><summary>Message for students on the code screen</summary><input type="text" id="lock-${i}-note" data-note="${i}" value="${esc(L.note || '')}" maxlength="200" autocomplete="off" aria-label="Message for lock ${letter}" placeholder="e.g. Show your teacher your work before you enter this code"></details>
-        <details class="note-box" ${L.teacherCode ? 'open' : ''}><summary>Teacher check before students enter this code</summary><input type="${t}" id="lock-${i}-tcode" data-tcode="${i}" value="${esc(L.teacherCode || '')}" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Teacher code for lock ${letter}" placeholder="Your code, e.g. 2580"><p class="help">Students will need you to type this code on their screen before they can try this lock. Leave it blank to skip the check.</p></details>
+        <label class="field tcode-field"><span>Teacher check code (optional)</span><input type="${t}" id="lock-${i}-tcode" data-tcode="${i}" value="${esc(L.teacherCode || '')}" maxlength="20" autocomplete="off" spellcheck="false"><small>Students need you to enter this before they can try this lock</small></label>
       </li>`;
     }).join('');
   }
