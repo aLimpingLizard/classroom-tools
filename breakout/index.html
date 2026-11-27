@@ -454,6 +454,17 @@ textarea { resize: vertical; min-height: 64px; }
 .zoom button:hover { background: var(--panel); }
 .zoom button[aria-pressed="true"] { background: var(--accent-soft); }
 .wrap:has(> #board:not([hidden])) { padding-block: 16px; }
+/* Screen shape: keep the board inside a box shaped like the projector */
+body.framed { background: #000; display: grid; place-items: center; min-height: 100vh; }
+body.framed .wrap {
+  width: min(100vw, calc(100vh * var(--ar, 1.7778))); aspect-ratio: var(--ar, 1.7778); max-width: none; margin: 0; overflow: hidden;
+  outline: 1px solid rgba(255, 255, 255, .18);
+  background-color: var(--bg);
+  background-image: var(--pattern), linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: var(--pattern-size), 28px 28px, 28px 28px;
+}
+.shape-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.shape-chips .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .card.locked { border-color: var(--bad); border-top-color: var(--team); }
 .card.escaped { background: var(--ok-soft); }
 .card.escaped .card-stage { color: var(--ok); }
@@ -632,6 +643,11 @@ textarea { resize: vertical; min-height: 64px; }
 
         <div class="panel">
           <h2>Look</h2>
+          <div class="field">
+            <span class="field-label">Screen shape</span>
+            <div class="shape-chips" id="shape-chips"></div>
+            <small>Match your projector. The board stays inside a box of this shape, so what you see is what the class sees. Saved on this computer for every set.</small>
+          </div>
           <div class="theme-groups" id="themes" role="radiogroup" aria-label="Board theme"></div>
         </div>
 
@@ -751,6 +767,18 @@ textarea { resize: vertical; min-height: 64px; }
     dir:    { name: 'Direction lock', help: 'Use U, D, L, R for up, down, left, right, like UURDL. Students enter it with the arrow keys.', ph: 'e.g. UURDL' },
     text:   { name: 'Typed answer', help: 'Any answer, like -2.5 or x=4. Capitals and spaces are ignored, and 0.5 matches .5.', ph: 'e.g. -2.5' }
   };
+  const SHAPES = [['fill', 'Fill the screen'], ['16:9', '16:9'], ['16:10', '16:10'], ['4:3', '4:3']];
+  const SKEY = 'breakout-board-shape';
+  let shapePref = 'fill';
+  try { const v = localStorage.getItem(SKEY); if (SHAPES.some(x => x[0] === v)) shapePref = v; } catch (e) {}
+  function renderShapes() {
+    $('#shape-chips').innerHTML = SHAPES.map(([k, l]) => `<button type="button" class="btn sm" data-shape="${k}" aria-pressed="${shapePref === k}">${l}</button>`).join('');
+  }
+  function applyShape() {
+    const on = !$('#board').hidden && shapePref !== 'fill';
+    document.body.classList.toggle('framed', on);
+    if (on) { const [a, b] = shapePref.split(':').map(Number); document.body.style.setProperty('--ar', a / b); }
+  }
   const THEMES = [
     { id: 'graph', group: 'classic', name: 'Graph paper', note: 'Follows light or dark mode' },
     { id: 'chalk', group: 'classic', name: 'Chalkboard' },
@@ -945,6 +973,7 @@ textarea { resize: vertical; min-height: 64px; }
 
   /* ---------- setup ---------- */
   function renderSetup() {
+    renderShapes();
     $('#cfg-title').value = config.title;
     $('#cfg-mission').value = config.mission;
     $('#cfg-minutes').value = config.minutes;
@@ -1261,6 +1290,10 @@ textarea { resize: vertical; min-height: 64px; }
     } else if (b.id === 'set-import') {
       showImport();
       return;
+    } else if (b.dataset.shape) {
+      shapePref = b.dataset.shape;
+      try { localStorage.setItem(SKEY, shapePref); } catch (e) {}
+      renderShapes();
     } else if (b.id === 'tm-reset') {
       config.timing = Object.assign({}, TIMING); renderTiming();
     } else if (b.id === 'reset-all') {
@@ -1328,10 +1361,11 @@ textarea { resize: vertical; min-height: 64px; }
     $('#board-mission').textContent = config.mission;
     $('#board-mission').hidden = !config.mission.trim();
     $('#board-how').textContent = `${config.order === 'seq' ? 'Open the locks in order.' : 'Open the locks in any order.'} Click your team or press its number, then type your code.`;
-    renderBoardChrome(); renderCards(); tick(); fitBoard();
+    renderBoardChrome(); renderCards(); tick(); applyShape(); fitBoard();
   }
   function showSetup() {
     pause(); closeAll();
+    document.body.classList.remove('framed');
     $('#board').hidden = true; $('#setup').hidden = false;
     renderSetup(); window.scrollTo(0, 0);
   }
@@ -1419,6 +1453,7 @@ textarea { resize: vertical; min-height: 64px; }
   const setZoom = z => { $('#board').style.zoom = z; };
   function pageFits() {
     const d = document.documentElement;
+    if (document.body.classList.contains('framed')) { const w = $('.wrap'); return w.scrollHeight <= w.clientHeight + 1 && w.scrollWidth <= w.clientWidth + 1; }
     const bottom = $('.wrap').getBoundingClientRect().bottom + window.scrollY;
     return bottom <= window.innerHeight + 1 && d.scrollWidth <= window.innerWidth + 1;
   }

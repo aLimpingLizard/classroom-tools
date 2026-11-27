@@ -32,26 +32,45 @@
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-colors="light"]):not([data-colors="contrast"]) {
     --bg: #0e1a1b; --panel: #152628; --ink: #e5eeec; --muted: #93a9a5; --line: #29403f;
     --grid: rgba(200, 255, 240, .045); --accent: #e8a63a; --accent-soft: #3b2f18; --on-accent: #1a1205;
     --answer: #ff8a7a; --ok: #46c985; --bad: #ff7468; --bad-soft: #3e1e1b; --focus: #8ab6ff; --scrim: rgba(0, 0, 0, .7);
     color-scheme: dark;
   }
 }
+:root[data-colors="dark"] {
+    --bg: #0e1a1b; --panel: #152628; --ink: #e5eeec; --muted: #93a9a5; --line: #29403f;
+    --grid: rgba(200, 255, 240, .045); --accent: #e8a63a; --accent-soft: #3b2f18; --on-accent: #1a1205;
+    --answer: #ff8a7a; --ok: #46c985; --bad: #ff7468; --bad-soft: #3e1e1b; --focus: #8ab6ff; --scrim: rgba(0, 0, 0, .7);
+    color-scheme: dark;
+}
+:root[data-colors="contrast"] {
+  --bg: #ffffff; --panel: #ffffff; --ink: #000000; --muted: #2b2b2b; --line: #000000;
+  --grid: rgba(0, 0, 0, .12); --accent: #0040c1; --accent-soft: #dbe6ff; --on-accent: #ffffff;
+  --answer: #b00000; --ok: #006b2e; --bad: #b00000; --bad-soft: #ffdede; --focus: #ff8a00;
+  color-scheme: light;
+}
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html, body { height: 100%; }
 body {
   margin: 0;
-  background-color: var(--bg);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 28px 28px;
+  background: var(--bg);
   color: var(--ink);
   font: 16px/1.45 var(--display);
 }
 button, input, select { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Background choice: plain by default, graph paper as an option */
+.app { background-color: var(--bg); }
+:root[data-bg="grid"] .app {
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+/* Screen shape: keep everything inside a box shaped like the projector */
+body.framed { background: #000; display: grid; place-items: center; }
+body.framed .app { height: auto; width: min(100vw, calc(100vh * var(--ar, 1.7778))); aspect-ratio: var(--ar, 1.7778); overflow: hidden; outline: 1px solid rgba(255, 255, 255, .18); }
 .app {
   height: 100%; display: flex; flex-direction: column; gap: 14px;
   padding-block: 14px;
@@ -80,21 +99,28 @@ button, input, select { font: inherit; color: inherit; }
 .btn.quiet { background: transparent; }
 .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); }
 .btn[data-armed] { background: var(--bad); border-color: var(--bad); color: var(--panel); }
+.actions .btn:not(.primary) { background: transparent; border-color: transparent; color: var(--muted); }
+.actions .btn:not(.primary):hover { color: var(--ink); border-color: var(--line); }
+.actions .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); }
+.actions .btn[data-armed] { background: var(--bad); border-color: var(--bad); color: var(--panel); }
+.range { display: flex; align-items: center; gap: 12px; }
+.range input { flex: 1; max-width: 320px; accent-color: var(--accent); }
+.range output { font-family: var(--mono); font-weight: 600; min-width: 3.5em; }
 .keys { color: var(--muted); font-size: .8rem; }
 .keys kbd { font-family: var(--mono); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
 
 /* ---------- problems ---------- */
-.area { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
+.area { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding-block: clamp(12px, 4vh, 48px) clamp(8px, 2vh, 24px); }
 .grid {
   display: grid; gap: .55em 1.1em; justify-content: center; width: 100%;
   font-weight: 650; font-variant-numeric: tabular-nums; line-height: 1.15;
 }
-.prob { position: relative; justify-self: center; padding-left: 1.05em; }
-.idx { position: absolute; left: 0; top: .5em; font-size: .4em; font-weight: 600; color: var(--muted); font-family: var(--mono); }
+.prob { position: relative; justify-self: center; padding-left: .95em; }
+.idx { position: absolute; left: 0; top: .75em; font-size: .3em; font-weight: 500; color: var(--muted); opacity: .75; font-family: var(--mono); }
 .prob.v { display: grid; grid-template-columns: .85em calc(var(--w, 2) * 1ch + .1em); }
 .prob.v .a, .prob.v .b { grid-column: 2; text-align: right; }
 .prob.v .op { grid-column: 1; grid-row: 2; text-align: left; }
-.prob.v .rule { grid-column: 1 / -1; border-top: .09em solid currentColor; margin-top: .06em; }
+.prob.v .rule { grid-column: 1 / -1; border-top: .055em solid currentColor; margin-top: .06em; }
 .prob.v .ans { grid-column: 1 / -1; text-align: right; }
 .prob.h { display: flex; align-items: baseline; gap: .3em; white-space: nowrap; }
 .prob.h .ans { display: inline-block; min-width: calc(var(--aw, 2) * 1ch + .5em); border-bottom: .07em solid var(--muted); text-align: center; }
@@ -142,6 +168,9 @@ select { width: auto; }
   body { background-image: none !important; }
   .bar, .overlay { display: none !important; }
   .app { height: auto; padding: 0; gap: 0; display: block; }
+  body.framed { display: block; }
+  body.framed .app { width: auto !important; aspect-ratio: auto !important; overflow: visible !important; outline: none !important; }
+  .area { padding: 0 !important; display: block !important; }
   .print-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 24px; margin-bottom: 22px; font-size: 12pt; }
   .print-head b { font-size: 16pt; }
   .print-head span { white-space: nowrap; }
@@ -239,6 +268,27 @@ select { width: auto; }
       <div class="chips" id="layout-chips"></div>
     </div>
 
+    <hr class="divider">
+    <div class="group">
+      <span class="label">Screen shape</span>
+      <div class="chips" id="shape-chips"></div>
+      <p class="help">Match your projector. The problems stay inside a box of this shape, so what you see is what the class sees.</p>
+    </div>
+    <div class="group">
+      <label class="label" for="set-size">Problem size</label>
+      <div class="range"><input type="range" id="set-size" min="40" max="100" step="5"><output id="size-out" for="set-size"></output></div>
+      <p class="help">100% makes the problems as big as the screen allows. Smaller leaves more space around them.</p>
+    </div>
+    <div class="group">
+      <span class="label">Colors</span>
+      <div class="chips" id="color-chips"></div>
+    </div>
+    <div class="group">
+      <span class="label">Background</span>
+      <div class="chips" id="bg-chips"></div>
+    </div>
+    <hr class="divider">
+
     <div class="group">
       <label class="check"><input type="checkbox" id="set-sound"> Play a sound when time is up</label>
       <label class="check"><input type="checkbox" id="set-autoshow"> Show the answers when time is up</label>
@@ -264,7 +314,8 @@ select { width: auto; }
     mul: { sym: '×', name: 'Multiplication' },
     div: { sym: '÷', name: 'Division' }
   };
-  const DEFAULTS = { seconds: 60, count: 30, ops: ['mul'], mode: 'facts', lo: 0, hi: 12, focus: null, d1: 2, d2: 1, layout: 'v', sound: true, autoShow: false };
+  const DEFAULTS = { seconds: 60, count: 30, ops: ['mul'], mode: 'facts', lo: 0, hi: 12, focus: null, d1: 2, d2: 1, layout: 'v', sound: true, autoShow: false, size: 85, shape: 'fill', colors: 'auto', bg: 'plain' };
+  const SHAPES = [['fill', 'Fill the screen'], ['16:9', '16:9'], ['16:10', '16:10'], ['4:3', '4:3']];
   const TIME_PRESETS = [[30, '30 sec'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
   const COUNT_PRESETS = [20, 30, 40, 50, 60, 100];
 
@@ -288,6 +339,10 @@ select { width: auto; }
       hi: clampInt(o.hi, 0, 100, DEFAULTS.hi),
       focus: o.focus == null || o.focus === '' ? null : clampInt(o.focus, 0, 100, null),
       layout: o.layout === 'h' ? 'h' : 'v',
+      size: clampInt(o.size, 40, 100, DEFAULTS.size),
+      shape: SHAPES.some(x => x[0] === o.shape) ? o.shape : 'fill',
+      colors: ['auto', 'light', 'dark', 'contrast'].includes(o.colors) ? o.colors : 'auto',
+      bg: o.bg === 'grid' ? 'grid' : 'plain',
       sound: o.sound !== false,
       autoShow: !!o.autoShow
     };
@@ -421,8 +476,9 @@ select { width: auto; }
     items.forEach(el => { iw = Math.max(iw, el.offsetWidth); ih = Math.max(ih, el.offsetHeight); });
     const cs = getComputedStyle(grid);
     const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
-    const W = area.clientWidth;
-    const H = window.innerHeight - area.getBoundingClientRect().top - 16;
+    const acs = getComputedStyle(area);
+    const W = area.clientWidth - parseFloat(acs.paddingLeft) - parseFloat(acs.paddingRight);
+    const H = area.clientHeight - parseFloat(acs.paddingTop) - parseFloat(acs.paddingBottom);
     const n = items.length;
     let best = { scale: 0, cols: 1 };
     for (let c = 1; c <= n; c++) {
@@ -430,7 +486,7 @@ select { width: auto; }
       const scale = Math.min(W / (c * iw + (c - 1) * cg), H / (r * ih + (r - 1) * rg));
       if (scale > best.scale + 1e-6) best = { scale, cols: c };
     }
-    const size = Math.max(9, Math.min(110, base * best.scale * 0.97));
+    const size = Math.max(9, Math.min(140, base * best.scale * 0.97 * (S.size / 100)));
     grid.style.fontSize = size + 'px';
     grid.style.gridTemplateColumns = `repeat(${best.cols}, max-content)`;
   }
@@ -556,6 +612,11 @@ select { width: auto; }
     const opts = ['<option value="">All numbers</option>'];
     for (let i = S.lo; i <= S.hi; i++) opts.push(`<option value="${i}" ${S.focus === i ? 'selected' : ''}>${i}s</option>`);
     $('#set-focus').innerHTML = opts.join('');
+    $('#shape-chips').innerHTML = SHAPES.map(([k, l]) => `<button type="button" class="chip" data-shape="${k}" aria-pressed="${pressed(S.shape === k)}">${l}</button>`).join('');
+    $('#color-chips').innerHTML = [['auto', 'Match computer'], ['light', 'Light'], ['dark', 'Dark'], ['contrast', 'High contrast']].map(([k, l]) => `<button type="button" class="chip" data-colors="${k}" aria-pressed="${pressed(S.colors === k)}">${l}</button>`).join('');
+    $('#bg-chips').innerHTML = [['plain', 'Plain'], ['grid', 'Graph paper']].map(([k, l]) => `<button type="button" class="chip" data-bg="${k}" aria-pressed="${pressed(S.bg === k)}">${l}</button>`).join('');
+    $('#set-size').value = S.size;
+    $('#size-out').textContent = S.size + '%';
     $('#set-sound').checked = S.sound;
     $('#set-autoshow').checked = S.autoShow;
   }
@@ -582,6 +643,9 @@ select { width: auto; }
     }
     else if (b.dataset.layout) { S.layout = b.dataset.layout; changed('layout'); }
     else if (b.dataset.mode) { S.mode = b.dataset.mode; changed('problems'); }
+    else if (b.dataset.shape) { S.shape = b.dataset.shape; applyDisplay(); changed('display'); }
+    else if (b.dataset.colors) { S.colors = b.dataset.colors; applyDisplay(); changed('display'); }
+    else if (b.dataset.bg) { S.bg = b.dataset.bg; applyDisplay(); changed('display'); }
     else if (b.id === 'print-sheet') printIt(false);
     else if (b.id === 'print-key') printIt(true);
   });
@@ -600,6 +664,20 @@ select { width: auto; }
     else if (el.id === 'set-sound') { S.sound = el.checked; save(); }
     else if (el.id === 'set-autoshow') { S.autoShow = el.checked; save(); }
   });
+
+  $('#set-size').addEventListener('input', e => {
+    S.size = clampInt(e.target.value, 40, 100, S.size);
+    $('#size-out').textContent = S.size + '%';
+    save(); fit();
+  });
+  function applyDisplay() {
+    const root = document.documentElement;
+    if (S.colors === 'auto') delete root.dataset.colors; else root.dataset.colors = S.colors;
+    root.dataset.bg = S.bg;
+    const framed = S.shape !== 'fill';
+    document.body.classList.toggle('framed', framed);
+    if (framed) { const [a, b] = S.shape.split(':').map(Number); document.body.style.setProperty('--ar', a / b); }
+  }
 
   /* ---------- printing ---------- */
   function printIt(key) {
@@ -622,6 +700,7 @@ select { width: auto; }
   });
 
   load();
+  applyDisplay();
   timer.remaining = S.seconds * 1000;
   save(); render(); renderClock();
 })();
