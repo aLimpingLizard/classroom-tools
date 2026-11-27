@@ -393,6 +393,8 @@ textarea { resize: vertical; min-height: 64px; }
 .note-box summary { cursor: pointer; color: var(--muted); font-size: .88rem; width: fit-content; }
 .note-box input { margin-top: 6px; background: var(--panel); }
 .note-field input { font-family: var(--display); }
+.approve { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 2px dashed var(--accent); border-radius: 12px; }
+.approve-title { text-align: center; font-weight: 800; font-size: 1.2rem; }
 .lock-note { text-align: center; padding: 10px 14px; border-radius: 10px; background: var(--accent-soft); border: 1px solid var(--accent); font-weight: 600; }
 .io-text { font-family: var(--mono); font-size: .85rem; min-height: 160px; }
 .setup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
@@ -868,7 +870,8 @@ body.framed .wrap {
           label: str(L.label, 'Lock ' + letterOf(i), 80),
           type: TYPES[L.type] ? L.type : 'text',
           answers: Array.isArray(L.answers) ? L.answers.slice(0, 12).map(a => str(a, '', 60)) : [str(L.answer, '', 60)],
-          note: str(L.note, '', 200)
+          note: str(L.note, '', 200),
+          teacherCode: str(L.teacherCode, '', 20)
         };
       });
     }
@@ -1165,6 +1168,7 @@ body.framed .wrap {
         <div class="ans-grid ${config.perTeam ? 'multi' : ''}">${fields}</div>
         ${L.type === 'dir' || L.type === 'text' ? `<p class="help">${TYPES[L.type].help}</p>` : ''}
         <details class="note-box" ${L.note ? 'open' : ''}><summary>Message for students on the code screen</summary><input type="text" id="lock-${i}-note" data-note="${i}" value="${esc(L.note || '')}" maxlength="200" autocomplete="off" aria-label="Message for lock ${letter}" placeholder="e.g. Show your teacher your work before you enter this code"></details>
+        <details class="note-box" ${L.teacherCode ? 'open' : ''}><summary>Teacher check before students enter this code</summary><input type="${t}" id="lock-${i}-tcode" data-tcode="${i}" value="${esc(L.teacherCode || '')}" maxlength="20" autocomplete="off" spellcheck="false" aria-label="Teacher code for lock ${letter}" placeholder="Your code, e.g. 2580"><p class="help">Students will need you to type this code on their screen before they can try this lock. Leave it blank to skip the check.</p></details>
       </li>`;
     }).join('');
   }
@@ -1210,6 +1214,7 @@ body.framed .wrap {
     else if (el.dataset.label != null) config.locks[+el.dataset.label].label = el.value;
     else if (el.dataset.ans != null) config.locks[+el.dataset.ans].answers[+el.dataset.t] = el.value;
     else if (el.dataset.note != null) config.locks[+el.dataset.note].note = el.value;
+    else if (el.dataset.tcode != null) config.locks[+el.dataset.tcode].teacherCode = el.value.trim();
     else if (el.dataset.timing) {
       const v = parseFloat(el.value);
       if (Number.isFinite(v)) config.timing[el.dataset.timing] = cleanTiming(Object.assign({}, config.timing, { [el.dataset.timing]: v }))[el.dataset.timing];
@@ -1317,7 +1322,7 @@ body.framed .wrap {
   /* ---------- game state ---------- */
   function newGame() {
     game = {
-      teams: config.teams.map(() => ({ opened: [], finishedMs: null, lockUntil: 0, wrong: 0, hints: 0 })),
+      teams: config.teams.map(() => ({ opened: [], approved: [], finishedMs: null, lockUntil: 0, wrong: 0, hints: 0 })),
       lockCount: config.locks.length,
       accum: 0, runStart: null, bonus: 0, started: false, ended: false, endReason: ''
     };
@@ -1579,6 +1584,21 @@ body.framed .wrap {
           <input class="ghost" id="code-input" type="text" maxlength="${ans.length}" inputmode="${L.type === 'number' ? 'numeric' : 'text'}" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" aria-label="${kind}"></div>`;
       }
     }
+    if (needsApproval(t, li)) {
+      body.innerHTML = `${picker}
+      <div class="lock-title"><h3>${esc(L.label || 'Lock ' + letterOf(li))}</h3><p>${TYPES[L.type].name} · ${kind}</p></div>
+      ${L.note && L.note.trim() ? `<p class="lock-note">${esc(L.note)}</p>` : ''}
+      <div class="approve">
+        <p class="approve-title">Teacher check</p>
+        <p class="note">Show your teacher your work. Your teacher types their code here to let you try this lock.</p>
+        <input type="password" class="text-answer" id="approve-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Teacher code" maxlength="20">
+        <p class="err" id="approve-err" style="text-align:center" hidden>That teacher code isn\u2019t right.</p>
+        <div class="entry-actions"><button type="button" class="btn primary big" id="approve-btn">Approve</button></div>
+      </div>`;
+      setTimeout(() => { const a = $('#approve-input'); if (a) a.focus(); }, 30);
+      autoClose(T('idle') ? Math.max(T('idle'), 120000) : 0);
+      return;
+    }
     body.innerHTML = `${picker}
       <div class="lock-title"><h3>${esc(L.label || 'Lock ' + letterOf(li))}</h3><p>${TYPES[L.type].name} · ${kind}</p></div>
       ${L.note && L.note.trim() ? `<p class="lock-note">${esc(L.note)}</p>` : ''}
@@ -1621,6 +1641,24 @@ body.framed .wrap {
         ${doneLabel ? `<button type="button" class="btn" data-done>${doneLabel}</button>` : ''}
       </div>
       <p class="note">${n} hint${n === 1 ? '' : 's'} left. Using one shows a \u2713 or \u2717 for each spot in your last code.</p>`;
+  }
+  function needsApproval(t, li) {
+    const L = config.locks[li], tm = game.teams[t];
+    return !!(L && L.teacherCode && L.teacherCode.trim()) && !tm.opened.includes(li) && !(tm.approved || []).includes(li);
+  }
+  function approve() {
+    if (!entry || entry.lock == null) return;
+    const t = entry.team, li = entry.lock, tm = game.teams[t], inp = $('#approve-input');
+    if (!inp) return;
+    const given = inp.value.trim().toLowerCase(), want = (config.locks[li].teacherCode || '').trim().toLowerCase();
+    if (given && given === want) {
+      tm.approved = (tm.approved || []).concat(li);
+      save(); renderEntry();
+    } else {
+      $('#approve-err').hidden = false;
+      inp.value = ''; inp.focus();
+      const sheet = $('#entry-sheet'); sheet.classList.remove('shake'); void sheet.offsetWidth; sheet.classList.add('shake');
+    }
   }
   function lastTryHtml(t, li) {
     const lt = game.teams[t].lastTry;
@@ -1669,6 +1707,7 @@ body.framed .wrap {
   $('#entry-body').addEventListener('keydown', e => {
     armIdle();
     if (e.target.id === 'code-input' && e.key === 'Enter') { e.preventDefault(); submit(); }
+    else if (e.target.id === 'approve-input' && e.key === 'Enter') { e.preventDefault(); approve(); }
   });
   $('#entry-body').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !entry) return;
@@ -1677,6 +1716,7 @@ body.framed .wrap {
     else if (b.dataset.arrow) addMove(b.dataset.arrow);
     else if (b.id === 'code-clear') { entry.value = ''; const inp = $('#code-input'); if (inp) { inp.value = ''; inp.focus(); } updateSlots(); }
     else if (b.id === 'code-submit') submit();
+    else if (b.id === 'approve-btn') approve();
     else if (b.dataset.hintcheck != null) useHintCheck();
     else if (b.dataset.done != null) doneResult();
   });
@@ -1689,7 +1729,7 @@ body.framed .wrap {
   function submit() {
     if (!entry || entry.mode !== 'input' || entry.lock == null) return;
     const t = entry.team, li = entry.lock, L = config.locks[li], tm = game.teams[t];
-    if (!running() || game.ended || tm.lockUntil > Date.now()) { renderEntry(); return; }
+    if (!running() || game.ended || tm.lockUntil > Date.now() || needsApproval(t, li)) { renderEntry(); return; }
     if (!entry.value) { const inp = $('#code-input'); if (inp) inp.focus(); return; }
     entry.mode = 'result';
     setEntryTimer(null, 0);
@@ -1845,7 +1885,7 @@ body.framed .wrap {
       else if (entry) closeEntry();
       return;
     }
-    if (entry && entry.mode === 'input' && entry.lock != null && config.locks[entry.lock].type === 'dir') {
+    if (entry && entry.mode === 'input' && entry.lock != null && config.locks[entry.lock].type === 'dir' && !needsApproval(entry.team, entry.lock)) {
       const map = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' };
       if (map[e.key]) { e.preventDefault(); addMove(map[e.key]); return; }
       if (e.key === 'Backspace') { e.preventDefault(); entry.value = entry.value.slice(0, -1); updateSlots(); return; }
